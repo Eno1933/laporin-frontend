@@ -16,7 +16,7 @@ export default function Dashboard() {
       Cookies.remove("token"); // hapus token
       setMessage("Berhasil logout. Mengalihkan...");
       setTimeout(() => {
-        window.location.href = "/login";
+        window.location.href = "/";
       }, 1000);
     } catch (err) {
       setMessage("Gagal logout. Silakan coba lagi.");

@@ -49,7 +49,7 @@ export default function Sidebar({ sidebarOpen, onLogout }) {
         <nav className="flex-1 space-y-1">
           <NavLink
             icon={<ChartBarIcon className="w-5 h-5" />}
-            label="Overview"
+            label="Dashboard"
             to="/dashboard/admin"
             active={currentPath === "/dashboard/admin"}
           />

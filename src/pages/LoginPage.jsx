@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { UserIcon, LockClosedIcon } from "@heroicons/react/24/solid";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon, ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { Link } from "react-router-dom";
 import api, { getCsrfCookie } from "../api/axios";
 import Cookies from "js-cookie";
 
@@ -82,6 +83,15 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl ring-1 ring-slate-200 overflow-hidden">
         <div className="p-8">
+          {/* Tombol Kembali ke Beranda */}
+          <Link 
+            to="/" 
+            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors"
+          >
+            <ArrowLeftIcon className="w-4 h-4" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
             <div className="bg-slate-50 rounded-lg p-2 flex items-center justify-center w-12 h-12">
@@ -214,9 +224,9 @@ export default function Login() {
 
           <div className="mt-6 text-center text-sm text-slate-500">
             Belum punya akun?{" "}
-            <a href="/register" className="text-sky-600 hover:underline">
+            <Link to="/register" className="text-sky-600 hover:underline">
               Register
-            </a>
+            </Link>
           </div>
         </div>
 

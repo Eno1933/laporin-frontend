@@ -60,7 +60,7 @@ export default function AdminDashboard() {
       Cookies.remove("user_name");
       setMessage("Logout berhasil — mengalihkan ke login...");
       setTimeout(() => {
-        window.location.href = "/login";
+        window.location.href = "/";
       }, 800);
     } catch {
       setMessage("Gagal logout — coba lagi.");
