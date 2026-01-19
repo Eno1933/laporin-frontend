@@ -5,6 +5,7 @@ import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import CategoryDashboard from "./pages/CategoryDashboard";
+import UserDashboard from "./pages/UserDashboard"; // Tambahkan import
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AuthCallback from "./pages/AuthCallback";
 
@@ -13,7 +14,7 @@ function App() {
     <Router>
       <Routes>
         {/* 🌐 Halaman publik - LANDING PAGE sebagai halaman utama */}
-        <Route path="/" element={<LandingPage />} /> {/* Perubahan utama di sini */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
@@ -24,7 +25,7 @@ function App() {
           element={
             <ProtectedRoute
               element={<DashboardPage />}
-              allowedRoles={["user", "admin"]} // user & admin
+              allowedRoles={["user", "admin"]}
             />
           }
         />
@@ -45,7 +46,18 @@ function App() {
           path="/dashboard/admin/categories"
           element={
             <ProtectedRoute
-              element={<CategoryDashboard />} 
+              element={<CategoryDashboard />}
+              allowedRoles={["admin"]}
+            />
+          }
+        />
+
+        {/* 👥 Kelola User (Admin Only) */}
+        <Route
+          path="/dashboard/admin/users"
+          element={
+            <ProtectedRoute
+              element={<UserDashboard />}
               allowedRoles={["admin"]}
             />
           }

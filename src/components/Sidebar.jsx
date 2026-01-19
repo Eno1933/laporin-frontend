@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  HomeIcon,
   UsersIcon,
   ChartBarIcon,
   ArrowRightOnRectangleIcon,
@@ -34,10 +33,24 @@ export default function Sidebar({ sidebarOpen, onLogout }) {
         ${sidebarOpen ? "translate-x-0" : "-translate-x-64"} md:translate-x-0`}
     >
       <div className="h-full p-6 flex flex-col">
-        {/* Header */}
+        {/* Header dengan Logo */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-lg p-2">
-            <HomeIcon className="w-6 h-6 text-white" />
+          <div className="rounded-lg overflow-hidden">
+            {/* Logo dari folder public */}
+            <img 
+              src="/logo.png" 
+              alt="Laporin Logo" 
+              className="w-10 h-10 object-contain"
+              onError={(e) => {
+                // Fallback jika logo tidak ditemukan
+                e.target.style.display = 'none';
+                e.target.parentElement.innerHTML = `
+                  <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-lg p-2">
+                    <div class="text-white font-bold text-sm">LAPORIN</div>
+                  </div>
+                `;
+              }}
+            />
           </div>
           <div>
             <h2 className="text-lg font-semibold">Laporin Admin</h2>
