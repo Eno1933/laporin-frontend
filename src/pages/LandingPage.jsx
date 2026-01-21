@@ -269,7 +269,7 @@ export default function LandingPage() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 leading-tight">
               Suara Anda
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
-                Didengar & Ditindaklanjuti
+                Semakin Bermakna
               </span>
             </h1>
             
@@ -542,56 +542,6 @@ export default function LandingPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-96 bg-gradient-to-r from-indigo-500/10 to-purple-500/10"></div>
-        </div>
-        
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-white/20 shadow-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-              Bergabung dengan Komunitas Peduli
-            </h2>
-            <p className="text-lg text-indigo-100 mb-8 max-w-2xl mx-auto">
-              Jadilah bagian dari perubahan positif di lingkungan Anda. Bersama-sama kita wujudkan pelayanan publik yang lebih baik.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-              <Link
-                to="/register"
-                className="px-8 py-4 bg-white text-indigo-700 rounded-xl font-bold hover:bg-indigo-50 hover:shadow-2xl transition-all flex items-center justify-center space-x-3 hover:scale-[1.02] group"
-              >
-                <span>Daftar Sekarang - Gratis</span>
-                <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                to="/login"
-                className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl font-bold hover:bg-white/10 transition-all"
-              >
-                Masuk ke Akun
-              </Link>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { label: "Gratis selamanya", value: "0 Biaya" },
-                { label: "Proses cepat", value: "≤ 24 Jam" },
-                { label: "Support aktif", value: "7/24 Support" },
-                { label: "Data aman", value: "Encrypted" }
-              ].map((item, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-xl font-bold text-white mb-1">{item.value}</div>
-                  <div className="text-sm text-indigo-200">{item.label}</div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
