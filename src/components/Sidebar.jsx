@@ -1,14 +1,18 @@
+// src/components/Sidebar.jsx
 import React from "react";
 import {
-  UsersIcon,
-  ArrowRightOnRectangleIcon,
-  Squares2X2Icon,
-  ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon,
   HomeIcon,
   DocumentTextIcon,
+  PlusCircleIcon,
+  UserCircleIcon,
+  ArrowRightOnRectangleIcon,
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+  UsersIcon,
+  Squares2X2Icon,
 } from "@heroicons/react/24/outline";
 import { useLocation, Link } from "react-router-dom";
+import Cookies from "js-cookie";
 
 function NavLink({ icon, label, to, active, collapsed }) {
   return (
@@ -16,7 +20,7 @@ function NavLink({ icon, label, to, active, collapsed }) {
       to={to}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-all duration-200 group relative ${
         active
-          ? "bg-sky-50 text-sky-700 font-semibold border-l-4 border-sky-500"
+          ? "bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-500"
           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
       } ${collapsed ? "justify-center px-3" : ""}`}
       title={collapsed ? label : ""}
@@ -42,6 +46,7 @@ function NavLink({ icon, label, to, active, collapsed }) {
 export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCollapseChange }) {
   const location = useLocation();
   const currentPath = location.pathname;
+  const userRole = Cookies.get("user_role") || "user";
 
   const handleToggleCollapse = () => {
     if (onCollapseChange) {
@@ -49,7 +54,8 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
     }
   };
 
-  const menuItems = [
+  // Menu untuk Admin
+  const adminMenuItems = [
     {
       icon: <HomeIcon />,
       label: "Dashboard",
@@ -75,6 +81,35 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
       active: currentPath === "/dashboard/admin/reports" || currentPath.includes("/reports"),
     },
   ];
+
+  // Menu untuk User
+  const userMenuItems = [
+    {
+      icon: <DocumentTextIcon />,
+      label: "Laporan Saya",
+      to: "/dashboard",
+      active: currentPath === "/dashboard" || currentPath.includes("/reports"),
+    },
+    {
+      icon: <PlusCircleIcon />,
+      label: "Buat Laporan",
+      to: "/dashboard/user/create-report",
+      active: currentPath === "/dashboard/user/create-report",
+    },
+    {
+      icon: <UserCircleIcon />,
+      label: "Profil Saya",
+      to: "/dashboard/user/profile",
+      active: currentPath === "/dashboard/user/profile" || currentPath.includes("/profile"),
+    },
+  ];
+
+  // Pilih menu berdasarkan role
+  const menuItems = userRole === "admin" ? adminMenuItems : userMenuItems;
+  
+  // Tentukan judul berdasarkan role
+  const sidebarTitle = userRole === "admin" ? "Laporin Admin" : "Laporin";
+  const sidebarSubtitle = userRole === "admin" ? "Dashboard" : "Portal Pengaduan";
 
   return (
     <>
@@ -150,7 +185,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
                     onError={(e) => {
                       e.target.style.display = 'none';
                       e.target.parentElement.innerHTML = `
-                        <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-lg p-1.5">
+                        <div class="bg-gradient-to-br ${userRole === 'admin' ? 'from-sky-500 to-blue-600' : 'from-blue-500 to-indigo-600'} rounded-lg p-1.5">
                           <div class="text-white font-bold text-xs">LP</div>
                         </div>
                       `;
@@ -159,8 +194,8 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
                 </div>
                 {!collapsed && (
                   <div className="transition-opacity duration-200">
-                    <h2 className="text-lg font-semibold truncate">Laporin Admin</h2>
-                    <p className="text-xs text-slate-500 truncate">Dashboard</p>
+                    <h2 className="text-lg font-semibold truncate">{sidebarTitle}</h2>
+                    <p className="text-xs text-slate-500 truncate">{sidebarSubtitle}</p>
                   </div>
                 )}
               </div>
@@ -206,7 +241,11 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
             {/* Tombol Logout */}
             <button
               onClick={onLogout}
-              className={`flex items-center gap-2 py-2.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition w-full ${
+              className={`flex items-center gap-2 py-2.5 px-3 rounded-lg ${
+                userRole === 'admin' 
+                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' 
+                  : 'bg-blue-50 hover:bg-blue-100 text-blue-700'
+              } transition w-full ${
                 collapsed ? "justify-center px-2" : ""
               }`}
               title={collapsed ? "Logout" : ""}
@@ -227,7 +266,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
       {collapsed && (
         <button
           onClick={handleToggleCollapse}
-          className="fixed bottom-6 left-6 z-50 md:hidden flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+          className="fixed bottom-6 left-6 z-50 md:hidden flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
           title="Expand sidebar"
         >
           <ChevronDoubleRightIcon className="w-5 h-5" />
