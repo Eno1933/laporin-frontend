@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { 
   DocumentTextIcon, 
@@ -15,7 +15,8 @@ import {
   SparklesIcon,
   CloudArrowUpIcon,
   HandThumbUpIcon,
-  ArrowTrendingUpIcon
+  ArrowTrendingUpIcon,
+  ChevronUpIcon
 } from "@heroicons/react/24/outline";
 
 export default function LandingPage() {
@@ -27,6 +28,8 @@ export default function LandingPage() {
   });
   const [activeStep, setActiveStep] = useState(0);
   const [currentYear] = useState(new Date().getFullYear());
+  const [activeSection, setActiveSection] = useState("beranda");
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
 
   // Animasi counter untuk stats
   useEffect(() => {
@@ -57,6 +60,52 @@ export default function LandingPage() {
       setActiveStep(prev => (prev + 1) % 4);
     }, 3000);
     return () => clearInterval(interval);
+  }, []);
+
+  // Track active section untuk navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = ["beranda", "fitur", "cara-kerja", "laporan"];
+      const scrollPosition = window.scrollY + 100;
+
+      // Cek apakah scroll posisi cukup tinggi untuk tombol scroll-to-top
+      setShowScrollToTop(window.scrollY > 300);
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (
+            scrollPosition >= offsetTop &&
+            scrollPosition < offsetTop + offsetHeight
+          ) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Initial check
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToSection = useCallback((id) => {
+    setActiveSection(id);
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+    setActiveSection("beranda");
   }, []);
 
   const features = [
@@ -174,12 +223,12 @@ export default function LandingPage() {
     }
   ];
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const navItems = [
+    { id: "beranda", label: "Beranda" },
+    { id: "fitur", label: "Fitur" },
+    { id: "cara-kerja", label: "Cara Kerja" },
+    { id: "laporan", label: "Laporan" }
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white text-slate-800">
@@ -216,14 +265,20 @@ export default function LandingPage() {
             </div>
 
             <nav className="hidden md:flex space-x-8">
-              {['Beranda', 'Fitur', 'Cara Kerja', 'Laporan'].map((item) => (
+              {navItems.map((item) => (
                 <button
-                  key={item}
-                  onClick={() => scrollToSection(item.toLowerCase().replace(' ', '-'))}
-                  className="font-medium text-slate-600 hover:text-[#0284c7] transition-colors duration-200 relative group"
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`font-medium transition-colors duration-200 relative group ${
+                    activeSection === item.id 
+                      ? 'text-[#0284c7] font-semibold' 
+                      : 'text-slate-600 hover:text-[#0284c7]'
+                  }`}
                 >
-                  {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#0284c7] group-hover:w-full transition-all duration-300"></span>
+                  {item.label}
+                  <span className={`absolute -bottom-1 left-0 h-0.5 bg-[#0284c7] transition-all duration-300 ${
+                    activeSection === item.id ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`}></span>
                 </button>
               ))}
             </nav>
@@ -246,6 +301,19 @@ export default function LandingPage() {
           </div>
         </div>
       </header>
+
+      {/* Tombol Scroll to Top */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-8 right-8 z-40 p-3 bg-[#0284c7] text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 ${
+          showScrollToTop 
+            ? 'opacity-100 translate-y-0' 
+            : 'opacity-0 translate-y-10 pointer-events-none'
+        }`}
+        aria-label="Kembali ke atas"
+      >
+        <ChevronUpIcon className="w-6 h-6" />
+      </button>
 
       {/* Hero Section - Sederhana tanpa ilustrasi */}
       <section id="beranda" className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32">
@@ -567,13 +635,17 @@ export default function LandingPage() {
             <div>
               <h3 className="font-semibold text-lg mb-6 text-white">Menu</h3>
               <ul className="space-y-3">
-                {['Beranda', 'Fitur', 'Cara Kerja', 'Laporan'].map((item) => (
-                  <li key={item}>
+                {navItems.map((item) => (
+                  <li key={item.id}>
                     <button
-                      onClick={() => scrollToSection(item.toLowerCase().replace(' ', '-'))}
-                      className="text-slate-400 hover:text-white transition-colors text-left hover:underline"
+                      onClick={() => scrollToSection(item.id)}
+                      className={`text-left transition-colors ${
+                        activeSection === item.id 
+                          ? 'text-white underline' 
+                          : 'text-slate-400 hover:text-white hover:underline'
+                      }`}
                     >
-                      {item}
+                      {item.label}
                     </button>
                   </li>
                 ))}
