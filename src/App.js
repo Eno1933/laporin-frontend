@@ -8,6 +8,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import CategoryDashboard from "./pages/CategoryDashboard";
 import UserDashboard from "./pages/UserDashboard";
 import AuthCallback from "./pages/AuthCallback";
+import AdminReportDashboard from "./pages/AdminReportDashboard"; // Tambahkan import ini
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RedirectIfAuth from "./routes/RedirectIfAuth";
@@ -74,6 +75,16 @@ function App() {
           element={
             <ProtectedRoute
               element={<CategoryDashboard />}
+              allowedRoles={["admin"]}
+            />
+          }
+        />
+
+        <Route
+          path="/dashboard/admin/reports" // Tambahkan route ini
+          element={
+            <ProtectedRoute
+              element={<AdminReportDashboard />}
               allowedRoles={["admin"]}
             />
           }
