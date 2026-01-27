@@ -113,7 +113,6 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
 
   return (
     <>
-      {/* CSS styles */}
       <style>{`
         @keyframes slideIn {
           from {
@@ -173,9 +172,9 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
           ${collapsed ? "w-20" : "w-64"}`}
       >
         <div className="h-full flex flex-col sidebar-content">
-          {/* Header dengan Logo */}
-          <div className={`p-5 border-b border-slate-100 ${collapsed ? "px-4" : "px-6"}`}>
-            <div className="flex items-center justify-between">
+          {/* Header dengan Logo - Tinggi tetap 64px (h-16) */}
+          <div className={`h-[85px] flex items-center border-b border-slate-100 ${collapsed ? "px-4" : "px-6"}`}>
+            <div className="flex items-center justify-between w-full">
               <div className={`flex items-center gap-3 ${collapsed ? "justify-center w-full" : ""}`}>
                 <div className="rounded-lg overflow-hidden flex-shrink-0">
                   <img 
@@ -238,16 +237,19 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
               </button>
             )}
 
-            {/* Tombol Logout */}
+            {/* Tombol Logout - Full warna merah dengan teks di tengah */}
             <button
               onClick={onLogout}
-              className={`flex items-center gap-2 py-2.5 px-3 rounded-lg ${
-                userRole === 'admin' 
-                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' 
-                  : 'bg-blue-50 hover:bg-blue-100 text-blue-700'
-              } transition w-full ${
-                collapsed ? "justify-center px-2" : ""
-              }`}
+              className={`
+                flex items-center justify-center gap-2 
+                py-3 px-3 rounded-lg 
+                bg-red-500 hover:bg-red-600 
+                text-white font-medium
+                transition-all duration-200 
+                w-full
+                ${collapsed ? "px-2" : ""}
+                group
+              `}
               title={collapsed ? "Logout" : ""}
             >
               <ArrowRightOnRectangleIcon className="w-5 h-5" />

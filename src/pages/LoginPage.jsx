@@ -5,6 +5,14 @@ import { Link } from "react-router-dom";
 import api, { getCsrfCookie } from "../api/axios";
 import Cookies from "js-cookie";
 
+// Fungsi untuk membuat avatar default berdasarkan nama
+function getDefaultAvatar(name) {
+  const encodedName = encodeURIComponent(name || "User");
+  const colors = ['0ea5e9', '6366f1', '8b5cf6', 'ec4899', 'f59e0b', '10b981'];
+  const bgColor = colors[Math.floor(Math.random() * colors.length)];
+  return `https://ui-avatars.com/api/?name=${encodedName}&background=${bgColor}&color=fff&size=200`;
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,7 +21,6 @@ export default function Login() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
 
-  // 🔐 Fungsi login manual
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMsg(null);
@@ -31,6 +38,8 @@ export default function Login() {
       const res = await api.post("/login", { email, password });
       const data = res.data;
 
+      console.log('Response dari API login:', data); // Debugging
+
       if (!res.status || !data?.status) {
         const msg =
           data?.message ||
@@ -43,13 +52,27 @@ export default function Login() {
       }
 
       const token = data?.token || data?.data?.token;
-      if (token) Cookies.set("token", token, { expires: 1 });
+      if (token) {
+        Cookies.set("token", token, { expires: 1 });
+        console.log('Token disimpan');
+      }
 
       const user = data?.data?.user;
       if (user) {
-        Cookies.set("user_role", user.role, { expires: 1 });
-        Cookies.set("user_name", user.name, { expires: 1 });
-        Cookies.set("user_photo", user.photo || "", { expires: 1 });
+        // Simpan semua data user ke cookie
+        Cookies.set("user_role", user.role || "user", { expires: 1 });
+        Cookies.set("user_name", user.name || "User", { expires: 1 });
+        Cookies.set("user_email", user.email || "", { expires: 1 });
+        
+        // Foto profil - gunakan dari API atau buat default
+        const userPhoto = user.photo || getDefaultAvatar(user.name);
+        Cookies.set("user_photo", userPhoto, { expires: 1 });
+        
+        console.log('Data user disimpan di cookie:', {
+          role: user.role,
+          name: user.name,
+          photo: userPhoto
+        });
       }
 
       setSuccessMsg("Login berhasil. Mengalihkan...");
@@ -64,6 +87,7 @@ export default function Login() {
         }
       }, 1200);
     } catch (err) {
+      console.error('Error login:', err);
       setErrorMsg(
         err.response?.data?.message ||
           err.message ||
@@ -74,7 +98,6 @@ export default function Login() {
     }
   }
 
-  // 🟢 Fungsi login pakai Google
   const handleGoogleLogin = () => {
     window.location.href = "http://127.0.0.1:8000/api/auth/google/redirect";
   };
@@ -83,7 +106,6 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl ring-1 ring-slate-200 overflow-hidden">
         <div className="p-8">
-          {/* Tombol Kembali ke Beranda */}
           <Link 
             to="/" 
             className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors"
@@ -92,7 +114,6 @@ export default function Login() {
             <span>Kembali ke Beranda</span>
           </Link>
 
-          {/* Header */}
           <div className="flex items-center gap-3 mb-6">
             <div className="bg-slate-50 rounded-lg p-2 flex items-center justify-center w-12 h-12">
               <img
@@ -109,7 +130,6 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Alerts */}
           {errorMsg && (
             <div className="mb-4 text-sm text-red-700 bg-red-50 p-3 rounded-md">
               {errorMsg}
@@ -121,7 +141,6 @@ export default function Login() {
             </div>
           )}
 
-          {/* Form login manual */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block">
               <div className="flex items-center gap-3 border border-slate-200 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-sky-200">
@@ -203,7 +222,6 @@ export default function Login() {
             </button>
           </form>
 
-          {/* 🔵 Garis pemisah + tombol Google */}
           <div className="my-6 flex items-center justify-center">
             <div className="h-px w-1/3 bg-slate-200"></div>
             <span className="px-3 text-xs text-slate-400">or</span>

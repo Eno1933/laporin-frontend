@@ -1,5 +1,5 @@
 // src/pages/UserDashboard.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import Cookies from "js-cookie";
 import api from "../api/axios";
 import Sidebar from "../components/Sidebar";
@@ -86,6 +86,13 @@ export default function UserDashboard() {
   // User info
   const userName = Cookies.get("user_name") || "Pengguna";
 
+  // Ref untuk modal dan sidebar
+  const formModalRef = useRef(null);
+  const detailModalRef = useRef(null);
+  const confirmModalRef = useRef(null);
+  const logoutModalRef = useRef(null);
+  const sidebarRef = useRef(null);
+
   useEffect(() => {
     localStorage.setItem("sidebar_collapsed", sidebarCollapsed.toString());
   }, [sidebarCollapsed]);
@@ -103,6 +110,62 @@ export default function UserDashboard() {
   useEffect(() => {
     setCurrentPage(1);
   }, [search, filterStatus, reports.length]);
+
+  // Cancel form dengan cleanup - menggunakan useCallback
+  const handleCancelForm = useCallback(() => {
+    // Cleanup blob URL jika ada
+    if (formData.imagePreview && formData.imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(formData.imagePreview);
+    }
+    setShowForm(false);
+    setFormMode("create");
+    setEditingReport(null);
+    setFormErrors({});
+  }, [formData.imagePreview]);
+
+  // Event listener untuk klik di luar modal
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Form Modal
+      if (showForm && formModalRef.current && !formModalRef.current.contains(event.target)) {
+        handleCancelForm();
+      }
+      // Detail Modal
+      if (viewingReport && detailModalRef.current && !detailModalRef.current.contains(event.target)) {
+        setViewingReport(null);
+        setResponses([]);
+      }
+      // Delete Modal
+      if (deleting && confirmModalRef.current && !confirmModalRef.current.contains(event.target)) {
+        setDeleting(null);
+      }
+      // Logout Modal
+      if (showLogoutModal && logoutModalRef.current && !logoutModalRef.current.contains(event.target)) {
+        setShowLogoutModal(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showForm, viewingReport, deleting, showLogoutModal, handleCancelForm]);
+
+  // Event listener untuk klik di luar sidebar pada mobile
+  useEffect(() => {
+    const handleClickOutsideSidebar = (event) => {
+      // Hanya aktif di mobile (screen width < 768px) dan ketika sidebar terbuka
+      if (window.innerWidth < 768 && sidebarOpen && sidebarRef.current && 
+          !sidebarRef.current.contains(event.target)) {
+        setSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutsideSidebar);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutsideSidebar);
+    };
+  }, [sidebarOpen]);
 
   async function fetchData() {
     setLoading(true);
@@ -188,6 +251,12 @@ export default function UserDashboard() {
 
     setEditingReport(report);
     setFormMode("edit");
+    
+    // Perbaikan di sini: Pastikan gambar ditampilkan dengan benar
+    const imageUrl = report.image 
+      ? `${process.env.REACT_APP_API_URL || window.location.origin}/storage/${report.image}`
+      : null;
+
     setFormData({
       title: report.title || "",
       category_id: report.category_id ?? report.category?.id ?? "",
@@ -196,7 +265,7 @@ export default function UserDashboard() {
       latitude: report.latitude != null ? String(report.latitude) : "",
       longitude: report.longitude != null ? String(report.longitude) : "",
       image: null,
-      imagePreview: report.image ? report.image : null,
+      imagePreview: imageUrl,
     });
     setShowForm(true);
   }
@@ -233,7 +302,7 @@ export default function UserDashboard() {
       return;
     }
 
-    // Revoke previous preview if any
+    // Revoke previous preview if any (hanya untuk blob URL)
     if (formData.imagePreview && formData.imagePreview.startsWith("blob:")) {
       URL.revokeObjectURL(formData.imagePreview);
     }
@@ -247,6 +316,7 @@ export default function UserDashboard() {
 
   // Remove image
   function handleRemoveImage() {
+    // Hanya revoke blob URL, bukan URL server
     if (formData.imagePreview && formData.imagePreview.startsWith("blob:")) {
       URL.revokeObjectURL(formData.imagePreview);
     }
@@ -294,9 +364,7 @@ export default function UserDashboard() {
             type: "success",
           });
           await fetchData();
-          setShowForm(false);
-          setFormMode("create");
-          setEditingReport(null);
+          handleCancelForm();
         } else {
           setMessage({
             text: response?.data?.message || "Gagal memperbarui laporan.",
@@ -316,7 +384,7 @@ export default function UserDashboard() {
             type: "success",
           });
           await fetchData();
-          setShowForm(false);
+          handleCancelForm();
         } else {
           setMessage({
             text: response?.data?.message || "Gagal membuat laporan.",
@@ -567,7 +635,7 @@ export default function UserDashboard() {
                 </button>
                 <button
                   onClick={() => confirmDelete(report)}
-                  className="p-1.5 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
+                  className="p-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   title="Hapus"
                 >
                   <TrashIcon className="w-4 h-4" />
@@ -588,13 +656,23 @@ export default function UserDashboard() {
       }}
     >
       <div className="flex">
-        <Sidebar
-          sidebarOpen={sidebarOpen}
-          onLogout={() => setShowLogoutModal(true)}
-          collapsed={sidebarCollapsed}
-          onCollapseChange={() => setSidebarCollapsed(!sidebarCollapsed)}
-          primaryColor={PRIMARY_COLOR}
-        />
+        {/* Overlay untuk mobile sidebar */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        <div ref={sidebarRef}>
+          <Sidebar
+            sidebarOpen={sidebarOpen}
+            onLogout={() => setShowLogoutModal(true)}
+            collapsed={sidebarCollapsed}
+            onCollapseChange={() => setSidebarCollapsed(!sidebarCollapsed)}
+            primaryColor={PRIMARY_COLOR}
+          />
+        </div>
 
         <div
           className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? "md:ml-20" : "md:ml-64"}`}
@@ -1005,6 +1083,7 @@ export default function UserDashboard() {
       {/* Form Modal (Create & Edit) */}
       {showForm && (
         <ReportFormModal
+          ref={formModalRef}
           title={formMode === "edit" ? "Edit Laporan" : "Buat Laporan Baru"}
           formData={formData}
           categories={categories}
@@ -1013,11 +1092,7 @@ export default function UserDashboard() {
           onChange={handleFormChange}
           onImageUpload={handleImageUpload}
           onRemoveImage={handleRemoveImage}
-          onCancel={() => {
-            setShowForm(false);
-            setFormMode("create");
-            setEditingReport(null);
-          }}
+          onCancel={handleCancelForm}
           onSubmit={submitForm}
           mode={formMode}
           primaryColor={PRIMARY_COLOR}
@@ -1028,6 +1103,7 @@ export default function UserDashboard() {
       {/* View Report Details Modal */}
       {viewingReport && (
         <ReportDetailModal
+          ref={detailModalRef}
           report={viewingReport}
           categories={categories}
           responses={responses}
@@ -1043,6 +1119,7 @@ export default function UserDashboard() {
       {/* Delete Confirmation Modal */}
       {deleting && (
         <ConfirmModal
+          ref={confirmModalRef}
           title="Hapus Laporan"
           description={`Yakin ingin menghapus laporan "${deleting.title}"? Tindakan ini tidak dapat dibatalkan.`}
           confirmLabel={deletingLoading ? "Menghapus..." : "Ya, Hapus"}
@@ -1058,6 +1135,7 @@ export default function UserDashboard() {
       {/* Logout Confirmation Modal */}
       {showLogoutModal && (
         <ConfirmModal
+          ref={logoutModalRef}
           title="Konfirmasi Logout"
           description="Apakah Anda yakin ingin keluar dari akun?"
           confirmLabel={loadingLogout ? "Keluar..." : "Ya, Logout"}
@@ -1086,7 +1164,7 @@ export default function UserDashboard() {
 /* --------------------------
    Report Form Modal Component (create & edit)
    -------------------------- */
-function ReportFormModal({
+const ReportFormModal = React.forwardRef(function ReportFormModal({
   title,
   formData,
   categories,
@@ -1100,311 +1178,323 @@ function ReportFormModal({
   mode = "create",
   primaryColor,
   primaryDark,
-}) {
+}, ref) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(e);
   };
 
+  // Handler untuk klik di dalam modal (mencegah penutupan)
+  const handleModalClick = (e) => {
+    e.stopPropagation();
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
-      <form
-        onSubmit={handleSubmit}
+      <div
+        ref={ref}
+        onClick={handleModalClick}
         className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
       >
-        <div className="p-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <div
-                className="inline-flex p-3 rounded-2xl text-white mb-4"
-                style={{ backgroundColor: primaryColor }}
-              >
-                <DocumentTextIcon className="w-6 h-6" />
-              </div>
-              <h3 className="text-2xl font-bold text-slate-800">{title}</h3>
-              <p className="text-slate-500 mt-1">
-                Isi formulir dengan detail untuk laporan yang efektif
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onCancel}
-              className="p-3 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div className="space-y-6">
-            {/* Title */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Judul Laporan <span className="text-red-500">*</span>
-              </label>
-              <input
-                name="title"
-                value={formData.title}
-                onChange={onChange}
-                className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.title ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
-                style={{ focusRingColor: primaryColor }}
-                placeholder="Contoh: Jalan Rusak di Jl. Merdeka"
-                required
-              />
-              {errors.title && (
-                <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                  {Array.isArray(errors.title)
-                    ? errors.title.join(" ")
-                    : errors.title}
-                </p>
-              )}
-            </div>
-
-            {/* Category and Location */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmit}>
+          <div className="p-8">
+            <div className="flex items-center justify-between mb-6">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Kategori <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="category_id"
-                  value={formData.category_id}
-                  onChange={onChange}
-                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.category_id ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
-                  style={{ focusRingColor: primaryColor }}
-                  required
+                <div
+                  className="inline-flex p-3 rounded-2xl text-white mb-4"
+                  style={{ backgroundColor: primaryColor }}
                 >
-                  <option value="">Pilih Kategori</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.category_id && (
-                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                    {Array.isArray(errors.category_id)
-                      ? errors.category_id.join(" ")
-                      : errors.category_id}
-                  </p>
-                )}
+                  <DocumentTextIcon className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-bold text-slate-800">{title}</h3>
+                <p className="text-slate-500 mt-1">
+                  Isi formulir dengan detail untuk laporan yang efektif
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={onCancel}
+                className="p-3 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
 
+            <div className="space-y-6">
+              {/* Title */}
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Lokasi <span className="text-red-500">*</span>
+                  Judul Laporan <span className="text-red-500">*</span>
                 </label>
-                <div className="relative">
-                  <input
-                    name="location"
-                    value={formData.location}
-                    onChange={onChange}
-                    className={`w-full pl-12 pr-4 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.location ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
-                    style={{ focusRingColor: primaryColor }}
-                    placeholder="Jl. Merdeka No. 123, Kota Bandung"
-                    required
-                  />
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                    <MapPinIcon className="w-5 h-5" />
-                  </div>
-                </div>
-                {errors.location && (
+                <input
+                  name="title"
+                  value={formData.title}
+                  onChange={onChange}
+                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.title ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                  style={{ focusRingColor: primaryColor }}
+                  placeholder="Contoh: Jalan Rusak di Jl. Merdeka"
+                  required
+                />
+                {errors.title && (
                   <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                    {Array.isArray(errors.location)
-                      ? errors.location.join(" ")
-                      : errors.location}
+                    {Array.isArray(errors.title)
+                      ? errors.title.join(" ")
+                      : errors.title}
                   </p>
                 )}
               </div>
-            </div>
 
-            {/* Description */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Deskripsi Lengkap <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={onChange}
-                rows="5"
-                className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.description ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
-                style={{ focusRingColor: primaryColor }}
-                placeholder="Jelaskan secara detail masalah yang Anda laporkan, kapan terjadi, dan dampaknya..."
-                required
-              />
-              {errors.description && (
-                <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                  {Array.isArray(errors.description)
-                    ? errors.description.join(" ")
-                    : errors.description}
-                </p>
-              )}
-            </div>
+              {/* Category and Location */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Kategori <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="category_id"
+                    value={formData.category_id}
+                    onChange={onChange}
+                    className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.category_id ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                    style={{ focusRingColor: primaryColor }}
+                    required
+                  >
+                    <option value="">Pilih Kategori</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.category_id && (
+                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                      {Array.isArray(errors.category_id)
+                        ? errors.category_id.join(" ")
+                        : errors.category_id}
+                    </p>
+                  )}
+                </div>
 
-            {/* Image Upload */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Unggah Foto (Opsional)
-              </label>
-              <div className="space-y-4">
-                {formData.imagePreview ? (
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Lokasi <span className="text-red-500">*</span>
+                  </label>
                   <div className="relative">
-                    <img
-                      src={formData.imagePreview}
-                      alt="Preview"
-                      className="w-full max-h-64 object-cover rounded-xl border-2 border-slate-300"
+                    <input
+                      name="location"
+                      value={formData.location}
+                      onChange={onChange}
+                      className={`w-full pl-12 pr-4 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.location ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                      style={{ focusRingColor: primaryColor }}
+                      placeholder="Jl. Merdeka No. 123, Kota Bandung"
+                      required
                     />
-                    <button
-                      type="button"
-                      onClick={onRemoveImage}
-                      className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm text-red-600 rounded-full hover:bg-white shadow-lg"
-                      aria-label="Hapus foto"
-                    >
-                      <XCircleIcon className="w-5 h-5" />
-                    </button>
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                      <MapPinIcon className="w-5 h-5" />
+                    </div>
                   </div>
-                ) : (
-                  <div className="border-3 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors bg-slate-50/50">
-                    <PhotoIcon className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                    <p className="text-slate-600 mb-2 font-medium">
-                      Seret & lepas file gambar di sini
+                  {errors.location && (
+                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                      {Array.isArray(errors.location)
+                        ? errors.location.join(" ")
+                        : errors.location}
                     </p>
-                    <p className="text-sm text-slate-500 mb-4">
-                      Format: JPG, PNG (Maksimal 5MB)
-                    </p>
-                    <label className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer transition-colors shadow-sm">
-                      <PhotoIcon className="w-5 h-5" />
-                      Pilih File dari Komputer
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={onImageUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Deskripsi Lengkap <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={onChange}
+                  rows="5"
+                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.description ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                  style={{ focusRingColor: primaryColor }}
+                  placeholder="Jelaskan secara detail masalah yang Anda laporkan, kapan terjadi, dan dampaknya..."
+                  required
+                />
+                {errors.description && (
+                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                    {Array.isArray(errors.description)
+                      ? errors.description.join(" ")
+                      : errors.description}
+                  </p>
                 )}
-                {mode === "edit" &&
-                  formData.imagePreview &&
-                  !formData.image && (
-                    <div className="text-sm text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
-                      <p
-                        className="font-medium"
-                        style={{ color: primaryColor }}
+              </div>
+
+              {/* Image Upload */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Unggah Foto (Opsional)
+                </label>
+                <div className="space-y-4">
+                  {formData.imagePreview ? (
+                    <div className="relative">
+                      <img
+                        src={formData.imagePreview}
+                        alt="Preview"
+                        className="w-full max-h-64 object-cover rounded-xl border-2 border-slate-300"
+                        onError={(e) => {
+                          console.error("Error loading image:", formData.imagePreview);
+                          e.target.src = "https://via.placeholder.com/400x200?text=Gambar+Tidak+Tersedia";
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={onRemoveImage}
+                        className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm text-red-600 rounded-full hover:bg-white shadow-lg"
+                        aria-label="Hapus foto"
                       >
-                        Foto saat ini akan tetap digunakan jika tidak diubah.
+                        <XCircleIcon className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="border-3 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors bg-slate-50/50">
+                      <PhotoIcon className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+                      <p className="text-slate-600 mb-2 font-medium">
+                        Seret & lepas file gambar di sini
                       </p>
-                      <p className="mt-1">
-                        Unggah foto baru untuk mengganti foto yang ada.
+                      <p className="text-sm text-slate-500 mb-4">
+                        Format: JPG, PNG (Maksimal 5MB)
                       </p>
+                      <label className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer transition-colors shadow-sm">
+                        <PhotoIcon className="w-5 h-5" />
+                        Pilih File dari Komputer
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={onImageUpload}
+                          className="hidden"
+                        />
+                      </label>
                     </div>
                   )}
-              </div>
-              {errors.image && (
-                <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                  {Array.isArray(errors.image)
-                    ? errors.image.join(" ")
-                    : errors.image}
-                </p>
-              )}
-            </div>
-
-            {/* Latitude & Longitude (Optional) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Latitude (Opsional)
-                </label>
-                <input
-                  name="latitude"
-                  value={formData.latitude}
-                  onChange={onChange}
-                  className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
-                  style={{ focusRingColor: primaryColor }}
-                  placeholder="Contoh: -6.200000"
-                />
-                {errors.latitude && (
+                  {mode === "edit" &&
+                    formData.imagePreview &&
+                    !formData.image && (
+                      <div className="text-sm text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                        <p
+                          className="font-medium"
+                          style={{ color: primaryColor }}
+                        >
+                          Foto saat ini akan tetap digunakan jika tidak diubah.
+                        </p>
+                        <p className="mt-1">
+                          Unggah foto baru untuk mengganti foto yang ada.
+                        </p>
+                      </div>
+                    )}
+                </div>
+                {errors.image && (
                   <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                    {Array.isArray(errors.latitude)
-                      ? errors.latitude.join(" ")
-                      : errors.latitude}
+                    {Array.isArray(errors.image)
+                      ? errors.image.join(" ")
+                      : errors.image}
                   </p>
                 )}
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Longitude (Opsional)
-                </label>
-                <input
-                  name="longitude"
-                  value={formData.longitude}
-                  onChange={onChange}
-                  className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
-                  style={{ focusRingColor: primaryColor }}
-                  placeholder="Contoh: 106.816666"
-                />
-                {errors.longitude && (
-                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                    {Array.isArray(errors.longitude)
-                      ? errors.longitude.join(" ")
-                      : errors.longitude}
-                  </p>
-                )}
+
+              {/* Latitude & Longitude (Optional) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Latitude (Opsional)
+                  </label>
+                  <input
+                    name="latitude"
+                    value={formData.latitude}
+                    onChange={onChange}
+                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
+                    style={{ focusRingColor: primaryColor }}
+                    placeholder="Contoh: -6.200000"
+                  />
+                  {errors.latitude && (
+                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                      {Array.isArray(errors.latitude)
+                        ? errors.latitude.join(" ")
+                        : errors.latitude}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Longitude (Opsional)
+                  </label>
+                  <input
+                    name="longitude"
+                    value={formData.longitude}
+                    onChange={onChange}
+                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
+                    style={{ focusRingColor: primaryColor }}
+                    placeholder="Contoh: 106.816666"
+                  />
+                  {errors.longitude && (
+                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                      {Array.isArray(errors.longitude)
+                        ? errors.longitude.join(" ")
+                        : errors.longitude}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 rounded-b-3xl">
-          <div className="flex justify-end gap-4">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-6 py-3.5 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              style={{ backgroundColor: primaryColor }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = primaryDark)
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = primaryColor)
-              }
-            >
-              {loading ? (
-                <span className="flex items-center gap-3">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  {mode === "edit" ? "Menyimpan..." : "Mengirim..."}
-                </span>
-              ) : mode === "edit" ? (
-                "Simpan Perubahan"
-              ) : (
-                "Kirim Laporan"
-              )}
-            </button>
+          <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 rounded-b-3xl">
+            <div className="flex justify-end gap-4">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-6 py-3.5 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                style={{ backgroundColor: primaryColor }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.backgroundColor = primaryDark)
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.backgroundColor = primaryColor)
+                }
+              >
+                {loading ? (
+                  <span className="flex items-center gap-3">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    {mode === "edit" ? "Menyimpan..." : "Mengirim..."}
+                  </span>
+                ) : mode === "edit" ? (
+                  "Simpan Perubahan"
+                ) : (
+                  "Kirim Laporan"
+                )}
+              </button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
-}
+});
 
 /* --------------------------
    Report Detail Modal Component
    -------------------------- */
-function ReportDetailModal({
+const ReportDetailModal = React.forwardRef(function ReportDetailModal({
   report,
   categories,
   responses = [],
   loadingResponses = false,
   onClose,
   primaryColor,
-}) {
+}, ref) {
   const category = categories.find(
     (c) => Number(c.id) === Number(report.category_id),
   );
@@ -1435,9 +1525,18 @@ function ReportDetailModal({
     });
   };
 
+  // Handler untuk klik di dalam modal (mencegah penutupan)
+  const handleModalClick = (e) => {
+    e.stopPropagation();
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+      <div
+        ref={ref}
+        onClick={handleModalClick}
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+      >
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -1600,7 +1699,7 @@ function ReportDetailModal({
                     </h5>
                     <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                       <img
-                        src={`${process.env.REACT_APP_API_URL}/storage/${report.image}`}
+                        src={`${process.env.REACT_APP_API_URL || window.location.origin}/storage/${report.image}`}
                         alt="Lampiran laporan"
                         className="w-full h-48 object-cover"
                         onError={(e) => {
@@ -1690,12 +1789,12 @@ function ReportDetailModal({
       </div>
     </div>
   );
-}
+});
 
 /* --------------------------
    Confirm Modal Component
    -------------------------- */
-function ConfirmModal({
+const ConfirmModal = React.forwardRef(function ConfirmModal({
   title,
   description,
   confirmLabel,
@@ -1705,7 +1804,7 @@ function ConfirmModal({
   type = "delete",
   primaryColor,
   primaryDark,
-}) {
+}, ref) {
   const getIcon = () => {
     switch (type) {
       case "delete":
@@ -1731,44 +1830,20 @@ function ConfirmModal({
     }
   };
 
-  const getIconColor = () => {
-    switch (type) {
-      case "delete":
-        return "bg-red-100 text-red-600";
-      case "logout":
-        return "bg-amber-100 text-amber-600";
-      default:
-        return "bg-blue-100";
-    }
+  // Handler untuk klik di dalam modal (mencegah penutupan)
+  const handleModalClick = (e) => {
+    e.stopPropagation();
   };
-
-  const getButtonColor = () => {
-    switch (type) {
-      case "delete":
-        return "bg-red-500 hover:bg-red-600";
-      case "logout":
-        return "bg-amber-500 hover:bg-amber-600";
-      default:
-        return primaryColor;
-    }
-  };
-
-  const buttonColor = getButtonColor();
-  const buttonHoverColor =
-    type === "delete" ? "#dc2626" : type === "logout" ? "#d97706" : primaryDark;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8">
+      <div
+        ref={ref}
+        onClick={handleModalClick}
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8"
+      >
         <div className="flex items-center gap-4 mb-6">
-          <div
-            className={`p-4 rounded-2xl ${getIconColor()}`}
-            style={
-              type !== "delete" && type !== "logout"
-                ? { color: primaryColor }
-                : {}
-            }
-          >
+          <div className="p-4 rounded-2xl bg-red-100 text-red-600">
             {getIcon()}
           </div>
           <div>
@@ -1787,18 +1862,11 @@ function ConfirmModal({
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="px-6 py-3.5 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            style={{ backgroundColor: buttonColor }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.backgroundColor = buttonHoverColor)
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.backgroundColor = buttonColor)
-            }
+            className="px-6 py-3.5 rounded-xl bg-white border border-red-300 text-red-600 hover:bg-red-600 hover:text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
           >
             {loading ? (
               <span className="flex items-center gap-3">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
                 Memproses...
               </span>
             ) : (
@@ -1809,4 +1877,4 @@ function ConfirmModal({
       </div>
     </div>
   );
-}
+});
