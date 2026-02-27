@@ -4,6 +4,7 @@ import Cookies from "js-cookie";
 import api from "../api/axios";
 import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
+import { useTheme } from "../ThemeContext";
 import {
   PlusIcon,
   EyeIcon,
@@ -34,6 +35,8 @@ const PRIMARY_COLOR = "#0284c7";
 const PRIMARY_DARK = "#0369a1";
 
 export default function UserDashboard() {
+  const { darkMode } = useTheme(); // Ambil state dark mode (opsional, untuk logika tambahan)
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     const saved = localStorage.getItem("sidebar_collapsed");
@@ -532,13 +535,13 @@ export default function UserDashboard() {
   const getStatusColor = (status) => {
     switch (status) {
       case "baru":
-        return "bg-blue-500/10 text-blue-600 border border-blue-200";
+        return "bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 border border-blue-200 dark:border-blue-800";
       case "proses":
-        return "bg-yellow-500/10 text-yellow-600 border border-yellow-200";
+        return "bg-yellow-500/10 text-yellow-600 dark:bg-yellow-500/20 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800";
       case "selesai":
-        return "bg-green-500/10 text-green-600 border border-green-200";
+        return "bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400 border border-green-200 dark:border-green-800";
       default:
-        return "bg-gray-500/10 text-gray-600 border border-gray-200";
+        return "bg-gray-500/10 text-gray-600 dark:bg-gray-500/20 dark:text-gray-400 border border-gray-200 dark:border-gray-800";
     }
   };
 
@@ -558,11 +561,11 @@ export default function UserDashboard() {
 
   // Quick Stats
   const QuickStat = ({ icon: Icon, label, value, color }) => (
-    <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-slate-200/50 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-4 border border-slate-200/50 dark:border-slate-700/50 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-600">{label}</p>
-          <p className="text-2xl font-bold text-slate-800 mt-1">{value}</p>
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{label}</p>
+          <p className="text-2xl font-bold text-slate-800 dark:text-white mt-1">{value}</p>
         </div>
         <div className={`p-3 rounded-xl ${color}`}>
           <Icon className="w-6 h-6" />
@@ -578,10 +581,10 @@ export default function UserDashboard() {
     );
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-[1.01]">
+      <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700/50 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-[1.01]">
         <div className="flex items-start justify-between mb-3">
           <div>
-            <h3 className="font-bold text-slate-800 line-clamp-1">
+            <h3 className="font-bold text-slate-800 dark:text-white line-clamp-1">
               {report.title}
             </h3>
             <div className="flex items-center gap-2 mt-2">
@@ -593,7 +596,7 @@ export default function UserDashboard() {
                 {getStatusIcon(report.status)}
                 <span className="capitalize">{report.status}</span>
               </div>
-              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">
+              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs">
                 <TagIcon className="w-3 h-3" />
                 {category?.name || report.category?.name || "Umum"}
               </div>
@@ -601,18 +604,18 @@ export default function UserDashboard() {
           </div>
           <button
             onClick={() => viewReportDetails(report)}
-            className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
+            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
             title="Lihat detail"
           >
             <EyeIcon className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-slate-600 line-clamp-2 mb-4">
+        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-4">
           {report.description || "Tidak ada deskripsi"}
         </p>
 
-        <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-3">
+        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-500 border-t border-slate-100 dark:border-slate-700 pt-3">
           <div className="flex items-center gap-1">
             <CalendarIcon className="w-4 h-4" />
             {formatDate(report.created_at)}
@@ -620,7 +623,7 @@ export default function UserDashboard() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => viewReportDetails(report)}
-              className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-sm transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-800/40 text-sm transition-colors"
             >
               Lihat
             </button>
@@ -628,14 +631,14 @@ export default function UserDashboard() {
               <>
                 <button
                   onClick={() => openEditReport(report)}
-                  className="p-1.5 hover:bg-green-50 text-green-600 rounded-lg transition-colors"
+                  className="p-1.5 hover:bg-green-50 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg transition-colors"
                   title="Edit"
                 >
                   <PencilSquareIcon className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => confirmDelete(report)}
-                  className="p-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-1.5 bg-white dark:bg-slate-700 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                   title="Hapus"
                 >
                   <TrashIcon className="w-4 h-4" />
@@ -650,16 +653,17 @@ export default function UserDashboard() {
 
   return (
     <div
-      className="min-h-screen bg-white text-slate-800"
-      style={{
-        background: `linear-gradient(135deg, ${PRIMARY_COLOR}15 0%, #ffffff 50%, #f0f9ff 100%)`,
-      }}
+      className={`min-h-screen text-slate-800 dark:text-slate-200 transition-colors duration-300 ${
+        darkMode
+          ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
+          : "bg-gradient-to-br from-blue-50 via-white to-slate-50"
+      }`}
     >
       <div className="flex">
         {/* Overlay untuk mobile sidebar */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            className="fixed inset-0 z-40 bg-black/50 dark:bg-black/70 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -682,7 +686,7 @@ export default function UserDashboard() {
             adminName={userName}
             onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
             sidebarCollapsed={sidebarCollapsed}
-            primaryColor={PRIMARY_COLOR}
+            onLogout={() => setShowLogoutModal(true)}
           />
 
           <main className="p-4 md:p-6">
@@ -698,7 +702,7 @@ export default function UserDashboard() {
                       <h1 className="text-2xl md:text-3xl font-bold text-white">
                         Halo, {userName}!
                       </h1>
-                      <p className="text-blue-100 mt-2">
+                      <p className="text-blue-100 dark:text-blue-200 mt-2">
                         Mari laporkan masalah di sekitar kita untuk lingkungan
                         yang lebih baik
                       </p>
@@ -713,7 +717,7 @@ export default function UserDashboard() {
                       </button>
                       <button
                         onClick={openCreateReport}
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white hover:bg-blue-50 font-bold shadow-lg hover:shadow-xl transition-all"
+                        className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold shadow-lg hover:shadow-xl transition-all"
                         style={{ color: PRIMARY_COLOR }}
                       >
                         <PlusIcon className="w-5 h-5" />
@@ -730,19 +734,19 @@ export default function UserDashboard() {
                   <div
                     className={`inline-flex items-center gap-3 px-4 py-3 rounded-xl text-sm shadow-lg ${
                       message.type === "success"
-                        ? "bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 border border-green-200"
+                        ? "bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800"
                         : message.type === "warning"
-                          ? "bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 border border-amber-200"
-                          : "bg-gradient-to-r from-red-100 to-rose-100 text-red-700 border border-red-200"
+                          ? "bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
+                          : "bg-gradient-to-r from-red-100 to-rose-100 dark:from-red-900/30 dark:to-rose-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800"
                     }`}
                   >
                     <div
                       className={`p-2 rounded-lg ${
                         message.type === "success"
-                          ? "bg-green-500/20 text-green-600"
+                          ? "bg-green-500/20 text-green-600 dark:text-green-400"
                           : message.type === "warning"
-                            ? "bg-amber-500/20 text-amber-600"
-                            : "bg-red-500/20 text-red-600"
+                            ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                            : "bg-red-500/20 text-red-600 dark:text-red-400"
                       }`}
                     >
                       {message.type === "success" ? (
@@ -755,7 +759,7 @@ export default function UserDashboard() {
                     </div>
                     <span className="font-medium">{message.text}</span>
                     <button
-                      className="ml-3 text-slate-400 hover:text-slate-600"
+                      className="ml-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                       onClick={() => setMessage(null)}
                     >
                       ✕
@@ -770,41 +774,41 @@ export default function UserDashboard() {
                   icon={InboxIcon}
                   label="Total Laporan"
                   value={stats.total}
-                  color="bg-blue-100"
+                  color="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
                 />
                 <QuickStat
                   icon={ClockIcon}
                   label="Baru"
                   value={stats.baru}
-                  color="bg-blue-100"
+                  color="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
                 />
                 <QuickStat
                   icon={ArrowTrendingUpIcon}
                   label="Diproses"
                   value={stats.proses}
-                  color="bg-yellow-100 text-yellow-600"
+                  color="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400"
                 />
                 <QuickStat
                   icon={CheckCircleIcon}
                   label="Selesai"
                   value={stats.selesai}
-                  color="bg-green-100 text-green-600"
+                  color="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
                 />
               </div>
 
               {/* Search and Filter */}
               <div className="mb-8">
-                <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm">
+                <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700/50 shadow-sm">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                      <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                         <DocumentTextIcon
                           className="w-5 h-5"
                           style={{ color: PRIMARY_COLOR }}
                         />
                         Laporan Saya
                       </h2>
-                      <p className="text-sm text-slate-500 mt-1">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                         Kelola semua laporan yang telah Anda buat
                       </p>
                     </div>
@@ -816,10 +820,10 @@ export default function UserDashboard() {
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                           placeholder="Cari laporan..."
-                          className="pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white w-full focus:outline-none focus:ring-2 focus:border-transparent"
+                          className="pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white w-full focus:outline-none focus:ring-2 focus:border-transparent"
                           style={{ focusRingColor: PRIMARY_COLOR }}
                         />
-                        <MagnifyingGlassIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <MagnifyingGlassIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                       </div>
 
                       {/* Filter Status */}
@@ -827,7 +831,7 @@ export default function UserDashboard() {
                         <select
                           value={filterStatus}
                           onChange={(e) => setFilterStatus(e.target.value)}
-                          className="pl-10 pr-8 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:border-transparent appearance-none"
+                          className="pl-10 pr-8 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:border-transparent appearance-none"
                           style={{ focusRingColor: PRIMARY_COLOR }}
                         >
                           <option value="">Semua Status</option>
@@ -835,8 +839,8 @@ export default function UserDashboard() {
                           <option value="proses">Diproses</option>
                           <option value="selesai">Selesai</option>
                         </select>
-                        <FunnelIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <ChevronDownIcon className="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <FunnelIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                        <ChevronDownIcon className="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                       </div>
                     </div>
                   </div>
@@ -851,25 +855,25 @@ export default function UserDashboard() {
                       className="animate-spin rounded-full h-16 w-16 border-b-2 mx-auto mb-4"
                       style={{ borderColor: PRIMARY_COLOR }}
                     ></div>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                       Memuat laporan Anda...
                     </p>
                   </div>
                 </div>
               ) : filteredReports.length === 0 ? (
-                <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-12 text-center border border-slate-200/50 shadow-sm">
+                <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-2xl p-12 text-center border border-slate-200/50 dark:border-slate-700/50 shadow-sm">
                   <div
-                    className="inline-flex p-4 rounded-full bg-blue-100 mb-6"
+                    className="inline-flex p-4 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-6"
                     style={{ color: PRIMARY_COLOR }}
                   >
                     <InboxIcon className="w-12 h-12" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-800 mb-2">
+                  <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-2">
                     {search || filterStatus
                       ? "Laporan tidak ditemukan"
                       : "Belum ada laporan"}
                   </h3>
-                  <p className="text-slate-500 mb-6 max-w-md mx-auto">
+                  <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">
                     {search || filterStatus
                       ? "Coba ubah kata kunci pencarian atau filter status"
                       : "Mulai laporkan masalah di sekitar Anda untuk membuat lingkungan lebih baik"}
@@ -906,24 +910,24 @@ export default function UserDashboard() {
 
                   {/* Pagination */}
                   {filteredReports.length > PER_PAGE && (
-                    <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-slate-200/50">
-                      <div className="text-sm text-slate-500">
+                    <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-slate-200/50 dark:border-slate-700/50">
+                      <div className="text-sm text-slate-500 dark:text-slate-400">
                         Menampilkan{" "}
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-slate-800 dark:text-white">
                           {Math.min(
                             (currentPage - 1) * PER_PAGE + 1,
                             filteredReports.length,
                           )}
                         </span>{" "}
                         -{" "}
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-slate-800 dark:text-white">
                           {Math.min(
                             currentPage * PER_PAGE,
                             filteredReports.length,
                           )}
                         </span>{" "}
                         dari{" "}
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-slate-800 dark:text-white">
                           {filteredReports.length}
                         </span>{" "}
                         laporan
@@ -935,7 +939,11 @@ export default function UserDashboard() {
                             setCurrentPage((p) => Math.max(1, p - 1))
                           }
                           disabled={currentPage === 1}
-                          className={`inline-flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-medium ${currentPage === 1 ? "text-slate-300 cursor-not-allowed" : "text-slate-600 hover:bg-slate-50 border border-slate-200"}`}
+                          className={`inline-flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-medium ${
+                            currentPage === 1
+                              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+                          }`}
                         >
                           ← Sebelumnya
                         </button>
@@ -958,7 +966,11 @@ export default function UserDashboard() {
                                 <button
                                   key={pageNum}
                                   onClick={() => setCurrentPage(pageNum)}
-                                  className={`px-3 py-2 rounded-lg text-sm ${pageNum === currentPage ? "text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
+                                  className={`px-3 py-2 rounded-lg text-sm ${
+                                    pageNum === currentPage
+                                      ? "text-white font-semibold"
+                                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                                  }`}
                                   style={
                                     pageNum === currentPage
                                       ? { backgroundColor: PRIMARY_COLOR }
@@ -967,7 +979,7 @@ export default function UserDashboard() {
                                   onMouseEnter={(e) => {
                                     if (pageNum !== currentPage) {
                                       e.currentTarget.style.backgroundColor =
-                                        "#f1f5f9";
+                                        darkMode ? "#1e293b" : "#f1f5f9";
                                     }
                                   }}
                                   onMouseLeave={(e) => {
@@ -987,7 +999,7 @@ export default function UserDashboard() {
                               return (
                                 <span
                                   key={pageNum}
-                                  className="px-2 text-slate-400"
+                                  className="px-2 text-slate-400 dark:text-slate-500"
                                 >
                                   ...
                                 </span>
@@ -1010,7 +1022,11 @@ export default function UserDashboard() {
                             currentPage ===
                             Math.ceil(filteredReports.length / PER_PAGE)
                           }
-                          className={`inline-flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-medium ${currentPage === Math.ceil(filteredReports.length / PER_PAGE) ? "text-slate-300 cursor-not-allowed" : "text-slate-600 hover:bg-slate-50 border border-slate-200"}`}
+                          className={`inline-flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-medium ${
+                            currentPage === Math.ceil(filteredReports.length / PER_PAGE)
+                              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+                          }`}
                         >
                           Selanjutnya →
                         </button>
@@ -1024,11 +1040,11 @@ export default function UserDashboard() {
               <div
                 className="mt-12 rounded-2xl p-6 border"
                 style={{
-                  backgroundColor: `${PRIMARY_COLOR}15`,
-                  borderColor: `${PRIMARY_COLOR}30`,
+                  backgroundColor: darkMode ? "rgba(2,132,199,0.1)" : `${PRIMARY_COLOR}15`,
+                  borderColor: darkMode ? "rgba(2,132,199,0.3)" : `${PRIMARY_COLOR}30`,
                 }}
               >
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
                   <BellIcon
                     className="w-5 h-5"
                     style={{ color: PRIMARY_COLOR }}
@@ -1036,39 +1052,39 @@ export default function UserDashboard() {
                   Tips Melapor
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-white/80 p-4 rounded-xl">
+                  <div className="bg-white/80 dark:bg-slate-800/80 p-4 rounded-xl">
                     <div
-                      className="inline-flex p-2 rounded-lg bg-blue-100 mb-3"
+                      className="inline-flex p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 mb-3"
                       style={{ color: PRIMARY_COLOR }}
                     >
                       <MapPinIcon className="w-5 h-5" />
                     </div>
-                    <h4 className="font-semibold text-slate-800 mb-2">
+                    <h4 className="font-semibold text-slate-800 dark:text-white mb-2">
                       Sertakan Lokasi
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       Pastikan lokasi yang dilaporkan jelas dan spesifik
                     </p>
                   </div>
-                  <div className="bg-white/80 p-4 rounded-xl">
-                    <div className="inline-flex p-2 rounded-lg bg-green-100 text-green-600 mb-3">
+                  <div className="bg-white/80 dark:bg-slate-800/80 p-4 rounded-xl">
+                    <div className="inline-flex p-2 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 mb-3">
                       <PhotoIcon className="w-5 h-5" />
                     </div>
-                    <h4 className="font-semibold text-slate-800 mb-2">
+                    <h4 className="font-semibold text-slate-800 dark:text-white mb-2">
                       Tambahkan Foto
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       Unggah foto sebagai bukti untuk mempercepat proses
                     </p>
                   </div>
-                  <div className="bg-white/80 p-4 rounded-xl">
-                    <div className="inline-flex p-2 rounded-lg bg-yellow-100 text-yellow-600 mb-3">
+                  <div className="bg-white/80 dark:bg-slate-800/80 p-4 rounded-xl">
+                    <div className="inline-flex p-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 mb-3">
                       <DocumentTextIcon className="w-5 h-5" />
                     </div>
-                    <h4 className="font-semibold text-slate-800 mb-2">
+                    <h4 className="font-semibold text-slate-800 dark:text-white mb-2">
                       Deskripsi Detail
                     </h4>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       Jelaskan masalah secara lengkap untuk memudahkan
                       penanganan
                     </p>
@@ -1190,11 +1206,11 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 animate-fadeIn backdrop-blur-sm">
       <div
         ref={ref}
         onClick={handleModalClick}
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
       >
         <form onSubmit={handleSubmit}>
           <div className="p-8">
@@ -1206,15 +1222,15 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                 >
                   <DocumentTextIcon className="w-6 h-6" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-800">{title}</h3>
-                <p className="text-slate-500 mt-1">
+                <h3 className="text-2xl font-bold text-slate-800 dark:text-white">{title}</h3>
+                <p className="text-slate-500 dark:text-slate-400 mt-1">
                   Isi formulir dengan detail untuk laporan yang efektif
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onCancel}
-                className="p-3 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                className="p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
               >
                 ✕
               </button>
@@ -1223,20 +1239,24 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
             <div className="space-y-6">
               {/* Title */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   Judul Laporan <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="title"
                   value={formData.title}
                   onChange={onChange}
-                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.title ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent bg-white dark:bg-slate-700 text-slate-800 dark:text-white ${
+                    errors.title
+                      ? "border-red-400 dark:border-red-600 ring-3 ring-red-500/30"
+                      : "border-slate-300 dark:border-slate-600"
+                  }`}
                   style={{ focusRingColor: primaryColor }}
                   placeholder="Contoh: Jalan Rusak di Jl. Merdeka"
                   required
                 />
                 {errors.title && (
-                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                  <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                     {Array.isArray(errors.title)
                       ? errors.title.join(" ")
                       : errors.title}
@@ -1247,14 +1267,18 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
               {/* Category and Location */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Kategori <span className="text-red-500">*</span>
                   </label>
                   <select
                     name="category_id"
                     value={formData.category_id}
                     onChange={onChange}
-                    className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.category_id ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                    className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent bg-white dark:bg-slate-700 text-slate-800 dark:text-white ${
+                      errors.category_id
+                        ? "border-red-400 dark:border-red-600 ring-3 ring-red-500/30"
+                        : "border-slate-300 dark:border-slate-600"
+                    }`}
                     style={{ focusRingColor: primaryColor }}
                     required
                   >
@@ -1266,7 +1290,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                     ))}
                   </select>
                   {errors.category_id && (
-                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                    <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                       {Array.isArray(errors.category_id)
                         ? errors.category_id.join(" ")
                         : errors.category_id}
@@ -1275,7 +1299,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Lokasi <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -1283,17 +1307,21 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                       name="location"
                       value={formData.location}
                       onChange={onChange}
-                      className={`w-full pl-12 pr-4 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.location ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                      className={`w-full pl-12 pr-4 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent bg-white dark:bg-slate-700 text-slate-800 dark:text-white ${
+                        errors.location
+                          ? "border-red-400 dark:border-red-600 ring-3 ring-red-500/30"
+                          : "border-slate-300 dark:border-slate-600"
+                      }`}
                       style={{ focusRingColor: primaryColor }}
                       placeholder="Jl. Merdeka No. 123, Kota Bandung"
                       required
                     />
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
                       <MapPinIcon className="w-5 h-5" />
                     </div>
                   </div>
                   {errors.location && (
-                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                    <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                       {Array.isArray(errors.location)
                         ? errors.location.join(" ")
                         : errors.location}
@@ -1304,7 +1332,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   Deskripsi Lengkap <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -1312,13 +1340,17 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                   value={formData.description}
                   onChange={onChange}
                   rows="5"
-                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent ${errors.description ? "border-red-400 ring-3 ring-red-500/30" : "border-slate-300"}`}
+                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-3 focus:border-transparent bg-white dark:bg-slate-700 text-slate-800 dark:text-white ${
+                    errors.description
+                      ? "border-red-400 dark:border-red-600 ring-3 ring-red-500/30"
+                      : "border-slate-300 dark:border-slate-600"
+                  }`}
                   style={{ focusRingColor: primaryColor }}
                   placeholder="Jelaskan secara detail masalah yang Anda laporkan, kapan terjadi, dan dampaknya..."
                   required
                 />
                 {errors.description && (
-                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                  <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                     {Array.isArray(errors.description)
                       ? errors.description.join(" ")
                       : errors.description}
@@ -1328,7 +1360,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
 
               {/* Image Upload */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   Unggah Foto (Opsional)
                 </label>
                 <div className="space-y-4">
@@ -1337,7 +1369,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                       <img
                         src={formData.imagePreview}
                         alt="Preview"
-                        className="w-full max-h-64 object-cover rounded-xl border-2 border-slate-300"
+                        className="w-full max-h-64 object-cover rounded-xl border-2 border-slate-300 dark:border-slate-600"
                         onError={(e) => {
                           console.error("Error loading image:", formData.imagePreview);
                           e.target.src = "https://via.placeholder.com/400x200?text=Gambar+Tidak+Tersedia";
@@ -1346,22 +1378,22 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                       <button
                         type="button"
                         onClick={onRemoveImage}
-                        className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm text-red-600 rounded-full hover:bg-white shadow-lg"
+                        className="absolute top-3 right-3 p-2 bg-white/90 dark:bg-slate-700/90 backdrop-blur-sm text-red-600 dark:text-red-400 rounded-full hover:bg-white dark:hover:bg-slate-600 shadow-lg"
                         aria-label="Hapus foto"
                       >
                         <XCircleIcon className="w-5 h-5" />
                       </button>
                     </div>
                   ) : (
-                    <div className="border-3 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors bg-slate-50/50">
-                      <PhotoIcon className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                      <p className="text-slate-600 mb-2 font-medium">
+                    <div className="border-3 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors bg-slate-50/50 dark:bg-slate-700/50">
+                      <PhotoIcon className="w-16 h-16 text-slate-400 dark:text-slate-500 mx-auto mb-4" />
+                      <p className="text-slate-600 dark:text-slate-300 mb-2 font-medium">
                         Seret & lepas file gambar di sini
                       </p>
-                      <p className="text-sm text-slate-500 mb-4">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
                         Format: JPG, PNG (Maksimal 5MB)
                       </p>
-                      <label className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer transition-colors shadow-sm">
+                      <label className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium cursor-pointer transition-colors shadow-sm">
                         <PhotoIcon className="w-5 h-5" />
                         Pilih File dari Komputer
                         <input
@@ -1376,7 +1408,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                   {mode === "edit" &&
                     formData.imagePreview &&
                     !formData.image && (
-                      <div className="text-sm text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                      <div className="text-sm text-slate-500 dark:text-slate-400 bg-blue-50 dark:bg-blue-900/30 p-3 rounded-lg border border-blue-100 dark:border-blue-800">
                         <p
                           className="font-medium"
                           style={{ color: primaryColor }}
@@ -1390,7 +1422,7 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                     )}
                 </div>
                 {errors.image && (
-                  <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                  <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                     {Array.isArray(errors.image)
                       ? errors.image.join(" ")
                       : errors.image}
@@ -1401,19 +1433,19 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
               {/* Latitude & Longitude (Optional) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Latitude (Opsional)
                   </label>
                   <input
                     name="latitude"
                     value={formData.latitude}
                     onChange={onChange}
-                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
+                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-base focus:outline-none focus:ring-3 focus:border-transparent"
                     style={{ focusRingColor: primaryColor }}
                     placeholder="Contoh: -6.200000"
                   />
                   {errors.latitude && (
-                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                    <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                       {Array.isArray(errors.latitude)
                         ? errors.latitude.join(" ")
                         : errors.latitude}
@@ -1421,19 +1453,19 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Longitude (Opsional)
                   </label>
                   <input
                     name="longitude"
                     value={formData.longitude}
                     onChange={onChange}
-                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-3 focus:border-transparent"
+                    className="w-full px-5 py-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-base focus:outline-none focus:ring-3 focus:border-transparent"
                     style={{ focusRingColor: primaryColor }}
                     placeholder="Contoh: 106.816666"
                   />
                   {errors.longitude && (
-                    <p className="mt-3 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                    <p className="mt-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-lg">
                       {Array.isArray(errors.longitude)
                         ? errors.longitude.join(" ")
                         : errors.longitude}
@@ -1444,12 +1476,12 @@ const ReportFormModal = React.forwardRef(function ReportFormModal({
             </div>
           </div>
 
-          <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 rounded-b-3xl">
+          <div className="px-8 py-6 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 rounded-b-3xl">
             <div className="flex justify-end gap-4">
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+                className="px-6 py-3.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold transition-colors"
               >
                 Batal
               </button>
@@ -1502,13 +1534,13 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
   const getStatusColor = (status) => {
     switch (status) {
       case "baru":
-        return "bg-blue-100 text-blue-700 border border-blue-200";
+        return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800";
       case "proses":
-        return "bg-yellow-100 text-yellow-700 border border-yellow-200";
+        return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800";
       case "selesai":
-        return "bg-green-100 text-green-700 border border-green-200";
+        return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800";
       default:
-        return "bg-gray-100 text-gray-700 border border-gray-200";
+        return "bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400 border border-gray-200 dark:border-gray-800";
     }
   };
 
@@ -1531,11 +1563,11 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 animate-fadeIn backdrop-blur-sm">
       <div
         ref={ref}
         onClick={handleModalClick}
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+        className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
       >
         <div className="p-8">
           <div className="flex items-center justify-between mb-8">
@@ -1546,16 +1578,16 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
               >
                 <EyeIcon className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-800">
+              <h3 className="text-2xl font-bold text-slate-800 dark:text-white">
                 Detail Laporan
               </h3>
-              <p className="text-slate-500 mt-1">
+              <p className="text-slate-500 dark:text-slate-400 mt-1">
                 Informasi lengkap dan tanggapan dari petugas
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-3 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+              className="p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
             >
               ✕
             </button>
@@ -1570,13 +1602,13 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                 borderColor: `${primaryColor}30`,
               }}
             >
-              <h4 className="text-xl font-bold text-slate-800 mb-4">
+              <h4 className="text-xl font-bold text-slate-800 dark:text-white mb-4">
                 {report.title}
               </h4>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200">
-                  <TagIcon className="w-4 h-4 text-slate-600" />
-                  <span className="font-medium">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">
+                  <TagIcon className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <span className="font-medium text-slate-800 dark:text-white">
                     {category?.name || "Umum"}
                   </span>
                 </div>
@@ -1585,9 +1617,9 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                 >
                   <span className="capitalize">{report.status}</span>
                 </div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200">
-                  <MapPinIcon className="w-4 h-4 text-slate-600" />
-                  <span>{report.location || "Lokasi tidak tersedia"}</span>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">
+                  <MapPinIcon className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <span className="text-slate-800 dark:text-white">{report.location || "Lokasi tidak tersedia"}</span>
                 </div>
               </div>
             </div>
@@ -1597,11 +1629,11 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
               <div className="lg:col-span-2 space-y-6">
                 {/* Description */}
                 <div>
-                  <h5 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide">
+                  <h5 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wide">
                     Deskripsi
                   </h5>
-                  <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                    <p className="text-slate-700 whitespace-pre-line leading-relaxed">
+                  <div className="bg-slate-50 dark:bg-slate-700/50 p-6 rounded-xl border border-slate-200 dark:border-slate-600">
+                    <p className="text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">
                       {report.description}
                     </p>
                   </div>
@@ -1609,7 +1641,7 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
 
                 {/* Responses */}
                 <div>
-                  <h5 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide flex items-center gap-2">
+                  <h5 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wide flex items-center gap-2">
                     <ChatBubbleLeftRightIcon className="w-5 h-5" />
                     Tanggapan Petugas
                   </h5>
@@ -1621,7 +1653,7 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                           className="animate-spin rounded-full h-8 w-8 border-b-2 mx-auto mb-4"
                           style={{ borderColor: primaryColor }}
                         ></div>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
                           Memuat tanggapan...
                         </p>
                       </div>
@@ -1639,7 +1671,7 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                         >
                           <div className="flex items-start gap-4">
                             <div
-                              className="p-3 rounded-xl bg-white border"
+                              className="p-3 rounded-xl bg-white dark:bg-slate-700 border"
                               style={{ borderColor: `${primaryColor}30` }}
                             >
                               <UserCircleIcon
@@ -1650,10 +1682,10 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                             <div className="flex-1">
                               <div className="flex items-center justify-between mb-3">
                                 <div>
-                                  <span className="font-bold text-slate-800">
+                                  <span className="font-bold text-slate-800 dark:text-white">
                                     Petugas
                                   </span>
-                                  <span className="text-sm text-slate-500 ml-3">
+                                  <span className="text-sm text-slate-500 dark:text-slate-400 ml-3">
                                     {formatDate(response.created_at)}
                                   </span>
                                 </div>
@@ -1667,7 +1699,7 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                                   Respon
                                 </div>
                               </div>
-                              <p className="text-slate-700 leading-relaxed">
+                              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                                 {response.message}
                               </p>
                             </div>
@@ -1676,12 +1708,12 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-slate-50 p-8 rounded-xl border border-slate-200 text-center">
-                      <ChatBubbleLeftRightIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-                      <p className="text-slate-600 font-medium">
+                    <div className="bg-slate-50 dark:bg-slate-700/50 p-8 rounded-xl border border-slate-200 dark:border-slate-600 text-center">
+                      <ChatBubbleLeftRightIcon className="w-12 h-12 text-slate-400 dark:text-slate-500 mx-auto mb-4" />
+                      <p className="text-slate-600 dark:text-slate-300 font-medium">
                         Belum ada tanggapan dari petugas
                       </p>
-                      <p className="text-sm text-slate-500 mt-2">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
                         Petugas akan merespon laporan Anda secepatnya
                       </p>
                     </div>
@@ -1694,10 +1726,10 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
                 {/* Image */}
                 {report.image && (
                   <div>
-                    <h5 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide">
+                    <h5 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wide">
                       Foto Bukti
                     </h5>
-                    <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <div className="border border-slate-200 dark:border-slate-600 rounded-xl overflow-hidden shadow-sm">
                       <img
                         src={`${process.env.REACT_APP_API_URL || window.location.origin}/storage/${report.image}`}
                         alt="Lampiran laporan"
@@ -1713,34 +1745,34 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
 
                 {/* Timeline Info */}
                 <div>
-                  <h5 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide">
+                  <h5 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wide">
                     Timeline
                   </h5>
-                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+                  <div className="bg-slate-50 dark:bg-slate-700/50 p-5 rounded-xl border border-slate-200 dark:border-slate-600 space-y-4">
                     <div className="flex items-start gap-3">
                       <div
-                        className="p-2 rounded-lg bg-blue-100"
+                        className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30"
                         style={{ color: primaryColor }}
                       >
                         <CalendarIcon className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="text-xs text-slate-500">Dibuat</div>
-                        <div className="font-medium text-slate-800">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">Dibuat</div>
+                        <div className="font-medium text-slate-800 dark:text-white">
                           {formatDate(report.created_at)}
                         </div>
                       </div>
                     </div>
                     {report.updated_at !== report.created_at && (
                       <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-green-100 text-green-600">
+                        <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
                           <ClockIcon className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             Diperbarui
                           </div>
-                          <div className="font-medium text-slate-800">
+                          <div className="font-medium text-slate-800 dark:text-white">
                             {formatDate(report.updated_at)}
                           </div>
                         </div>
@@ -1751,18 +1783,18 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
 
                 {/* Report ID */}
                 <div>
-                  <h5 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide">
+                  <h5 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wide">
                     Informasi
                   </h5>
-                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                  <div className="bg-slate-50 dark:bg-slate-700/50 p-5 rounded-xl border border-slate-200 dark:border-slate-600 space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">ID Laporan</span>
-                      <span className="font-mono font-bold text-slate-800">
+                      <span className="text-sm text-slate-600 dark:text-slate-400">ID Laporan</span>
+                      <span className="font-mono font-bold text-slate-800 dark:text-white">
                         #{report.id}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">Status</span>
+                      <span className="text-sm text-slate-600 dark:text-slate-400">Status</span>
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(report.status)}`}
                       >
@@ -1776,11 +1808,11 @@ const ReportDetailModal = React.forwardRef(function ReportDetailModal({
           </div>
         </div>
 
-        <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 rounded-b-3xl">
+        <div className="px-8 py-6 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 rounded-b-3xl">
           <div className="flex justify-end">
             <button
               onClick={onClose}
-              className="px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+              className="px-6 py-3.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold transition-colors"
             >
               Tutup
             </button>
@@ -1836,37 +1868,37 @@ const ConfirmModal = React.forwardRef(function ConfirmModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 animate-fadeIn backdrop-blur-sm">
       <div
         ref={ref}
         onClick={handleModalClick}
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8"
+        className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-8"
       >
         <div className="flex items-center gap-4 mb-6">
-          <div className="p-4 rounded-2xl bg-red-100 text-red-600">
+          <div className="p-4 rounded-2xl bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
             {getIcon()}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-800">{title}</h3>
-            <p className="text-slate-600 mt-2">{description}</p>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-white">{title}</h3>
+            <p className="text-slate-600 dark:text-slate-400 mt-2">{description}</p>
           </div>
         </div>
 
         <div className="flex justify-end gap-4 mt-8">
           <button
             onClick={onCancel}
-            className="px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+            className="px-6 py-3.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold transition-colors"
           >
             Batal
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="px-6 py-3.5 rounded-xl bg-white border border-red-300 text-red-600 hover:bg-red-600 hover:text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            className="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-700 border border-red-300 dark:border-red-600 text-red-600 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-700 hover:text-white dark:hover:text-white font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
           >
             {loading ? (
               <span className="flex items-center gap-3">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600 dark:border-red-400"></div>
                 Memproses...
               </span>
             ) : (

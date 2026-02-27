@@ -1,4 +1,3 @@
-// src/components/Sidebar.jsx
 import React from "react";
 import {
   HomeIcon,
@@ -10,9 +9,12 @@ import {
   ChevronDoubleRightIcon,
   UsersIcon,
   Squares2X2Icon,
+  SunIcon,
+  MoonIcon,
 } from "@heroicons/react/24/outline";
 import { useLocation, Link } from "react-router-dom";
 import Cookies from "js-cookie";
+import { useTheme } from "../ThemeContext"; // import
 
 function NavLink({ icon, label, to, active, collapsed }) {
   return (
@@ -20,8 +22,8 @@ function NavLink({ icon, label, to, active, collapsed }) {
       to={to}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-all duration-200 group relative ${
         active
-          ? "bg-blue-50 text-blue-700 font-semibold border-l-4 border-blue-500"
-          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-semibold border-l-4 border-blue-500 dark:border-blue-400"
+          : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200"
       } ${collapsed ? "justify-center px-3" : ""}`}
       title={collapsed ? label : ""}
     >
@@ -34,9 +36,9 @@ function NavLink({ icon, label, to, active, collapsed }) {
         </span>
       )}
       {collapsed && (
-        <div className="absolute left-full ml-3 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-200 z-50 whitespace-nowrap pointer-events-none">
+        <div className="absolute left-full ml-3 px-3 py-2 bg-slate-900 dark:bg-slate-700 text-white text-xs rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-200 z-50 whitespace-nowrap pointer-events-none">
           {label}
-          <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 bg-slate-900 transform rotate-45"></div>
+          <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 bg-slate-900 dark:bg-slate-700 transform rotate-45"></div>
         </div>
       )}
     </Link>
@@ -47,6 +49,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
   const location = useLocation();
   const currentPath = location.pathname;
   const userRole = Cookies.get("user_role") || "user";
+  const { darkMode, toggleDarkMode } = useTheme(); // gunakan
 
   const handleToggleCollapse = () => {
     if (onCollapseChange) {
@@ -104,10 +107,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
     },
   ];
 
-  // Pilih menu berdasarkan role
   const menuItems = userRole === "admin" ? adminMenuItems : userMenuItems;
-  
-  // Tentukan judul berdasarkan role
   const sidebarTitle = userRole === "admin" ? "Laporin Admin" : "Laporin";
   const sidebarSubtitle = userRole === "admin" ? "Dashboard" : "Portal Pengaduan";
 
@@ -124,56 +124,58 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
             transform: translateX(0);
           }
         }
-        
         .sidebar-backdrop {
           backdrop-filter: blur(4px);
           animation: slideIn 0.2s ease-out;
         }
-        
         .sidebar-content {
           animation: slideIn 0.2s ease-out;
         }
-        
         .sidebar-transition {
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
         .sidebar-scrollbar::-webkit-scrollbar {
           width: 4px;
         }
-        
         .sidebar-scrollbar::-webkit-scrollbar-track {
           background: #f1f5f9;
           border-radius: 4px;
         }
-        
+        .dark .sidebar-scrollbar::-webkit-scrollbar-track {
+          background: #1e293b;
+        }
         .sidebar-scrollbar::-webkit-scrollbar-thumb {
           background: #cbd5e1;
           border-radius: 4px;
         }
-        
         .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
           background: #94a3b8;
+        }
+        .dark .sidebar-scrollbar::-webkit-scrollbar-thumb {
+          background: #475569;
+        }
+        .dark .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #64748b;
         }
       `}</style>
 
       {/* Backdrop untuk mobile */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-30 md:hidden sidebar-backdrop"
+          className="fixed inset-0 bg-slate-900/70 dark:bg-slate-950/80 backdrop-blur-sm z-30 md:hidden sidebar-backdrop"
           onClick={() => {}}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 bg-white border-r border-slate-200 shadow-sm sidebar-transition
+        className={`fixed inset-y-0 left-0 z-40 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-sm sidebar-transition
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} 
           md:translate-x-0
           ${collapsed ? "w-20" : "w-64"}`}
       >
         <div className="h-full flex flex-col sidebar-content">
-          {/* Header dengan Logo - Tinggi tetap 64px (h-16) */}
-          <div className={`h-[85px] flex items-center border-b border-slate-100 ${collapsed ? "px-4" : "px-6"}`}>
+          {/* Header dengan Logo */}
+          <div className={`h-[85px] flex items-center border-b border-slate-100 dark:border-slate-800 ${collapsed ? "px-4" : "px-6"}`}>
             <div className="flex items-center justify-between w-full">
               <div className={`flex items-center gap-3 ${collapsed ? "justify-center w-full" : ""}`}>
                 <div className="rounded-lg overflow-hidden flex-shrink-0">
@@ -193,18 +195,18 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
                 </div>
                 {!collapsed && (
                   <div className="transition-opacity duration-200">
-                    <h2 className="text-lg font-semibold truncate">{sidebarTitle}</h2>
-                    <p className="text-xs text-slate-500 truncate">{sidebarSubtitle}</p>
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white truncate">{sidebarTitle}</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{sidebarSubtitle}</p>
                   </div>
                 )}
               </div>
               {!collapsed && (
                 <button
                   onClick={handleToggleCollapse}
-                  className="hidden md:flex items-center justify-center w-7 h-7 rounded-lg hover:bg-slate-100 transition"
+                  className="hidden md:flex items-center justify-center w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                   title="Minimize sidebar"
                 >
-                  <ChevronDoubleLeftIcon className="w-4 h-4 text-slate-500" />
+                  <ChevronDoubleLeftIcon className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 </button>
               )}
             </div>
@@ -225,19 +227,34 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
           </nav>
 
           {/* Footer dengan Tombol Logout dan Toggle */}
-          <div className={`border-t border-slate-100 p-4 ${collapsed ? "px-3" : "px-6"}`}>
+          <div className={`border-t border-slate-100 dark:border-slate-800 p-4 ${collapsed ? "px-3" : "px-6"}`}>
+            {/* Tombol Dark Mode di Sidebar */}
+            {!collapsed && (
+              <button
+                onClick={toggleDarkMode}
+                className="w-full flex items-center gap-3 px-4 py-3 mb-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-400"
+              >
+                {darkMode ? (
+                  <SunIcon className="w-5 h-5" />
+                ) : (
+                  <MoonIcon className="w-5 h-5" />
+                )}
+                <span className="text-sm">{darkMode ? "Mode Terang" : "Mode Gelap"}</span>
+              </button>
+            )}
+
             {/* Tombol Toggle untuk mode collapsed */}
             {collapsed && (
               <button
                 onClick={handleToggleCollapse}
-                className="w-full flex items-center justify-center py-2 mb-2 rounded-lg hover:bg-slate-100 transition"
+                className="w-full flex items-center justify-center py-2 mb-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                 title="Expand sidebar"
               >
-                <ChevronDoubleRightIcon className="w-5 h-5 text-slate-500" />
+                <ChevronDoubleRightIcon className="w-5 h-5 text-slate-500 dark:text-slate-400" />
               </button>
             )}
 
-            {/* Tombol Logout - Full warna merah dengan teks di tengah */}
+            {/* Tombol Logout */}
             <button
               onClick={onLogout}
               className={`
@@ -255,7 +272,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
               <ArrowRightOnRectangleIcon className="w-5 h-5" />
               {!collapsed && <span>Logout</span>}
               {collapsed && (
-                <div className="absolute left-14 ml-2 px-2 py-1 bg-slate-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none">
+                <div className="absolute left-14 ml-2 px-2 py-1 bg-slate-900 dark:bg-slate-700 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none">
                   Logout
                 </div>
               )}
@@ -264,7 +281,7 @@ export default function Sidebar({ sidebarOpen, onLogout, collapsed = false, onCo
         </div>
       </aside>
 
-      {/* Toggle Button untuk mobile - hanya muncul di mode collapsed */}
+      {/* Toggle Button untuk mobile */}
       {collapsed && (
         <button
           onClick={handleToggleCollapse}

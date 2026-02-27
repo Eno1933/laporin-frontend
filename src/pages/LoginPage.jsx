@@ -103,87 +103,97 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl ring-1 ring-slate-200 overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 py-12 px-4 transition-colors duration-300">
+      <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden">
         <div className="p-8">
           <Link 
             to="/" 
-            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 mb-6 transition-colors"
           >
             <ArrowLeftIcon className="w-4 h-4" />
             <span>Kembali ke Beranda</span>
           </Link>
 
           <div className="flex items-center gap-3 mb-6">
-            <div className="bg-slate-50 rounded-lg p-2 flex items-center justify-center w-12 h-12">
+            <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-2 flex items-center justify-center w-12 h-12">
               <img
                 src="/logo.png"
                 alt="Laporin Logo"
                 className="w-8 h-8 object-contain"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.parentElement.innerHTML = `
+                    <div class="w-8 h-8 bg-[#0284c7] rounded-lg flex items-center justify-center">
+                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                      </svg>
+                    </div>
+                  `;
+                }}
               />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-slate-800">Sign In</h1>
-              <p className="text-sm text-slate-400">
+              <h1 className="text-lg font-semibold text-slate-800 dark:text-white">Sign In</h1>
+              <p className="text-sm text-slate-400 dark:text-slate-500">
                 Masukkan email dan password untuk melanjutkan
               </p>
             </div>
           </div>
 
           {errorMsg && (
-            <div className="mb-4 text-sm text-red-700 bg-red-50 p-3 rounded-md">
+            <div className="mb-4 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/30 p-3 rounded-md">
               {errorMsg}
             </div>
           )}
           {successMsg && (
-            <div className="mb-4 text-sm text-green-700 bg-green-50 p-3 rounded-md">
+            <div className="mb-4 text-sm text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 p-3 rounded-md">
               {successMsg}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block">
-              <div className="flex items-center gap-3 border border-slate-200 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-sky-200">
-                <UserIcon className="w-5 h-5 text-slate-400" />
+              <div className="flex items-center gap-3 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-sky-200 dark:focus-within:ring-sky-800 bg-white dark:bg-slate-800">
+                <UserIcon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full bg-transparent outline-none text-slate-700 placeholder:text-slate-400 text-sm"
+                  className="w-full bg-transparent outline-none text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm"
                 />
               </div>
             </label>
 
             <label className="block">
-              <div className="flex items-center gap-3 border border-slate-200 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-sky-200">
-                <LockClosedIcon className="w-5 h-5 text-slate-400" />
+              <div className="flex items-center gap-3 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-sky-200 dark:focus-within:ring-sky-800 bg-white dark:bg-slate-800">
+                <LockClosedIcon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
                 <input
                   type={showPass ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Your password"
-                  className="flex-1 bg-transparent outline-none text-slate-700 placeholder:text-slate-400 text-sm"
+                  className="flex-1 bg-transparent outline-none text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((s) => !s)}
-                  className="p-1 rounded hover:bg-slate-100 transition"
+                  className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                 >
                   {showPass ? (
-                    <EyeSlashIcon className="w-5 h-5 text-slate-400" />
+                    <EyeSlashIcon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
                   ) : (
-                    <EyeIcon className="w-5 h-5 text-slate-400" />
+                    <EyeIcon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
                   )}
                 </button>
               </div>
             </label>
 
-            <div className="flex items-center justify-between text-sm text-slate-600">
+            <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
-                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                  className="rounded border-slate-300 dark:border-slate-600 text-sky-600 dark:text-sky-400 focus:ring-sky-500 dark:focus:ring-sky-400 bg-white dark:bg-slate-700"
                 />
                 Remember me
               </label>
@@ -195,7 +205,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white py-2 rounded-lg text-sm font-medium transition disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white py-2 rounded-lg text-sm font-medium transition disabled:opacity-60 dark:bg-sky-600 dark:hover:bg-sky-700"
             >
               {loading && (
                 <svg
@@ -223,14 +233,14 @@ export default function Login() {
           </form>
 
           <div className="my-6 flex items-center justify-center">
-            <div className="h-px w-1/3 bg-slate-200"></div>
-            <span className="px-3 text-xs text-slate-400">or</span>
-            <div className="h-px w-1/3 bg-slate-200"></div>
+            <div className="h-px w-1/3 bg-slate-200 dark:bg-slate-700"></div>
+            <span className="px-3 text-xs text-slate-400 dark:text-slate-500">or</span>
+            <div className="h-px w-1/3 bg-slate-200 dark:bg-slate-700"></div>
           </div>
 
           <button
             onClick={handleGoogleLogin}
-            className="w-full inline-flex items-center justify-center gap-3 border border-slate-200 hover:bg-slate-50 text-slate-700 py-2 rounded-lg text-sm font-medium transition"
+            className="w-full inline-flex items-center justify-center gap-3 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-2 rounded-lg text-sm font-medium transition"
           >
             <img
               src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -240,15 +250,15 @@ export default function Login() {
             Sign in with Google
           </button>
 
-          <div className="mt-6 text-center text-sm text-slate-500">
+          <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             Belum punya akun?{" "}
-            <Link to="/register" className="text-sky-600 hover:underline">
+            <Link to="/register" className="text-sky-600 dark:text-sky-400 hover:underline">
               Register
             </Link>
           </div>
         </div>
 
-        <div className="bg-slate-50 px-8 py-4 text-center text-xs text-slate-400">
+        <div className="bg-slate-50 dark:bg-slate-700 px-8 py-4 text-center text-xs text-slate-400 dark:text-slate-500">
           &copy; {new Date().getFullYear()} Laporin — All rights reserved
         </div>
       </div>

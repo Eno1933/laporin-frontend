@@ -1,4 +1,3 @@
-// src/components/TopBar.jsx
 import React, { useState, useEffect } from "react";
 import {
   Bars3Icon,
@@ -16,19 +15,20 @@ import {
 } from "@heroicons/react/24/outline";
 import Cookies from "js-cookie";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../ThemeContext";
 
 export default function TopBar({ 
   onToggle, 
   adminName, 
   onToggleCollapse, 
   sidebarCollapsed = false,
-  onLogout // Tambahkan prop onLogout dari parent
+  onLogout 
 }) {
   const navigate = useNavigate();
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { darkMode, toggleDarkMode } = useTheme(); // gunakan dari context
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showLogoutModal, setShowLogoutModal] = useState(false); // State untuk modal logout
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -37,7 +37,6 @@ export default function TopBar({
   const userPhoto = Cookies.get("user_photo") || null;
   const userInitial = userName?.charAt(0) || (userRole === "admin" ? 'A' : 'P');
 
-  // Simulasi notifikasi
   useEffect(() => {
     const mockNotifications = [
       {
@@ -71,18 +70,14 @@ export default function TopBar({
         type: "info"
       }
     ];
-    
     setNotifications(mockNotifications);
     setUnreadCount(mockNotifications.filter(n => !n.read).length);
   }, [userRole]);
 
-  // Fungsi handle logout
   const handleLogout = () => {
-    // Jika ada prop onLogout dari parent (AdminDashboard), gunakan itu
     if (onLogout) {
       onLogout();
     } else {
-      // Jika tidak, lakukan logout langsung
       Cookies.remove("token");
       Cookies.remove("user_role");
       Cookies.remove("user_name");
@@ -93,15 +88,6 @@ export default function TopBar({
     }
     setShowLogoutModal(false);
     setShowUserDropdown(false);
-  };
-
-  const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
   };
 
   const markAsRead = (id) => {
@@ -129,7 +115,6 @@ export default function TopBar({
     }
   };
 
-  // Tentukan judul dan info berdasarkan role
   const getHeaderInfo = () => {
     if (userRole === "admin") {
       return {
@@ -148,14 +133,13 @@ export default function TopBar({
 
   const headerInfo = getHeaderInfo();
 
-  // Fungsi untuk menampilkan foto profil atau inisial
   const renderUserAvatar = () => {
     if (userPhoto) {
       return (
         <img 
           src={userPhoto} 
           alt={`Foto ${userName}`}
-          className="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm"
+          className="w-8 h-8 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-sm"
           onError={(e) => {
             e.target.style.display = 'none';
             const parent = e.target.parentElement;
@@ -170,7 +154,6 @@ export default function TopBar({
         />
       );
     }
-    
     return (
       <div className={`w-8 h-8 rounded-full bg-gradient-to-br flex items-center justify-center text-white font-semibold text-sm ${
         userRole === "admin" ? "from-sky-500 to-blue-600" : "from-blue-500 to-indigo-600"
@@ -182,31 +165,31 @@ export default function TopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/50 shadow-sm">
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800 shadow-sm">
         <div className="flex items-center justify-between px-4 md:px-6 py-4">
           <div className="flex items-center gap-3">
             <button
               onClick={onToggle}
-              className="p-2 rounded-lg hover:bg-slate-100 md:hidden transition-colors"
+              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden transition-colors"
               aria-label="Toggle menu"
             >
-              <Bars3Icon className="w-6 h-6 text-slate-700" />
+              <Bars3Icon className="w-6 h-6 text-slate-700 dark:text-slate-300" />
             </button>
             
             <div>
-              <h1 className="text-lg font-semibold text-slate-800">{headerInfo.title}</h1>
-              <p className="text-xs text-slate-500">{headerInfo.subtitle}</p>
+              <h1 className="text-lg font-semibold text-slate-800 dark:text-white">{headerInfo.title}</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{headerInfo.subtitle}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {userRole === "user" && (
               <button
-                className="p-2 rounded-xl hover:bg-slate-100 transition-colors hidden md:flex items-center gap-2"
+                className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden md:flex items-center gap-2"
                 title="Bantuan"
               >
-                <QuestionMarkCircleIcon className="w-5 h-5 text-slate-600" />
-                <span className="text-sm font-medium text-slate-700">Bantuan</span>
+                <QuestionMarkCircleIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Bantuan</span>
               </button>
             )}
 
@@ -216,10 +199,10 @@ export default function TopBar({
                   setShowNotifications(!showNotifications);
                   setShowUserDropdown(false);
                 }}
-                className="relative p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                className="relative p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 title="Notifikasi"
               >
-                <BellIcon className="w-5 h-5 text-slate-600" />
+                <BellIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs bg-red-500 text-white rounded-full">
                     {unreadCount}
@@ -228,16 +211,16 @@ export default function TopBar({
               </button>
 
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
-                  <div className="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
+                <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-2 z-50">
+                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Notifikasi</p>
-                      <p className="text-xs text-slate-500">{unreadCount} belum dibaca</p>
+                      <p className="text-sm font-semibold text-slate-800 dark:text-white">Notifikasi</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{unreadCount} belum dibaca</p>
                     </div>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllAsRead}
-                        className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                       >
                         Tandai semua terbaca
                       </button>
@@ -247,15 +230,15 @@ export default function TopBar({
                   <div className="max-h-80 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <div className="p-4 text-center">
-                        <BellIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                        <p className="text-sm text-slate-500">Tidak ada notifikasi</p>
+                        <BellIcon className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                        <p className="text-sm text-slate-500 dark:text-slate-400">Tidak ada notifikasi</p>
                       </div>
                     ) : (
                       notifications.map((notification) => (
                         <div
                           key={notification.id}
-                          className={`px-4 py-3 hover:bg-slate-50 border-b border-slate-100 last:border-0 ${
-                            !notification.read ? "bg-blue-50/50" : ""
+                          className={`px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 last:border-0 ${
+                            !notification.read ? "bg-blue-50/50 dark:bg-blue-900/20" : ""
                           }`}
                           onClick={() => markAsRead(notification.id)}
                         >
@@ -265,17 +248,17 @@ export default function TopBar({
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-1">
-                                <p className="text-sm font-semibold text-slate-800">
+                                <p className="text-sm font-semibold text-slate-800 dark:text-white">
                                   {notification.title}
                                 </p>
                                 {!notification.read && (
                                   <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
                                 )}
                               </div>
-                              <p className="text-xs text-slate-600 mb-1">
+                              <p className="text-xs text-slate-600 dark:text-slate-300 mb-1">
                                 {notification.message}
                               </p>
-                              <p className="text-xs text-slate-400">
+                              <p className="text-xs text-slate-400 dark:text-slate-500">
                                 {notification.time}
                               </p>
                             </div>
@@ -285,10 +268,10 @@ export default function TopBar({
                     )}
                   </div>
                   
-                  <div className="border-t border-slate-100 mt-2 pt-2">
+                  <div className="border-t border-slate-100 dark:border-slate-700 mt-2 pt-2">
                     <a
                       href={userRole === "admin" ? "/dashboard/admin/notifications" : "/dashboard/user/notifications"}
-                      className="flex items-center justify-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+                      className="flex items-center justify-center gap-2 px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                     >
                       Lihat semua notifikasi
                     </a>
@@ -299,22 +282,22 @@ export default function TopBar({
 
             <button
               onClick={toggleDarkMode}
-              className="p-2 rounded-lg hover:bg-slate-100 transition-colors hidden md:block"
-              title={isDarkMode ? "Mode Terang" : "Mode Gelap"}
+              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden md:block"
+              title={darkMode ? "Mode Terang" : "Mode Gelap"}
             >
-              {isDarkMode ? (
-                <SunIcon className="w-5 h-5 text-amber-600" />
+              {darkMode ? (
+                <SunIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               ) : (
-                <MoonIcon className="w-5 h-5 text-slate-600" />
+                <MoonIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
               )}
             </button>
 
             {userRole === "admin" && (
               <button
-                className="p-2 rounded-lg hover:bg-slate-100 transition-colors hidden md:block"
+                className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden md:block"
                 title="Pengaturan"
               >
-                <Cog6ToothIcon className="w-5 h-5 text-slate-600" />
+                <Cog6ToothIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
               </button>
             )}
 
@@ -324,29 +307,29 @@ export default function TopBar({
                   setShowUserDropdown(!showUserDropdown);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 {renderUserAvatar()}
                 
                 <div className="hidden md:block text-left">
-                  <div className="text-sm font-semibold text-slate-800 truncate max-w-[120px]">
+                  <div className="text-sm font-semibold text-slate-800 dark:text-white truncate max-w-[120px]">
                     {userName}
                   </div>
-                  <div className="text-xs text-slate-500">{headerInfo.userRoleLabel}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{headerInfo.userRoleLabel}</div>
                 </div>
-                <ChevronDownIcon className={`w-4 h-4 text-slate-400 hidden md:block transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`w-4 h-4 text-slate-400 dark:text-slate-500 hidden md:block transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
               </button>
 
               {showUserDropdown && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-                  <div className="px-4 py-3 border-b border-slate-100">
-                    <p className="text-sm font-semibold text-slate-800 truncate">{userName}</p>
-                    <p className="text-xs text-slate-500 mt-1">{headerInfo.userRoleLabel}</p>
+                <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 py-2 z-50">
+                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">{userName}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{headerInfo.userRoleLabel}</p>
                   </div>
                   
                   <a
                     href={userRole === "admin" ? "/dashboard/admin/profile" : "/dashboard/user/profile"}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     onClick={() => setShowUserDropdown(false)}
                   >
                     <UserCircleIcon className="w-4 h-4" />
@@ -355,20 +338,20 @@ export default function TopBar({
                   
                   <a
                     href={userRole === "admin" ? "/dashboard/admin/settings" : "/dashboard/user/settings"}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     onClick={() => setShowUserDropdown(false)}
                   >
                     <Cog6ToothIcon className="w-4 h-4" />
                     <span>Pengaturan</span>
                   </a>
                   
-                  <div className="border-t border-slate-100 mt-2 pt-2">
+                  <div className="border-t border-slate-100 dark:border-slate-700 mt-2 pt-2">
                     <button
                       onClick={() => {
                         setShowUserDropdown(false);
-                        setShowLogoutModal(true); // Tampilkan modal logout
+                        setShowLogoutModal(true);
                       }}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 w-full text-left"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 w-full text-left"
                     >
                       <ArrowRightOnRectangleIcon className="w-4 h-4" />
                       <span>Logout</span>
@@ -394,40 +377,40 @@ export default function TopBar({
 
       {/* Modal Konfirmasi Logout */}
       {showLogoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-700">
             {/* Header Modal */}
-            <div className="p-6 border-b border-slate-100">
+            <div className="p-6 border-b border-slate-100 dark:border-slate-700">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-rose-50">
-                    <ArrowRightOnRectangleIcon className="w-6 h-6 text-rose-600" />
+                  <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-900/30">
+                    <ArrowRightOnRectangleIcon className="w-6 h-6 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-800">Konfirmasi Logout</h3>
-                    <p className="text-sm text-slate-500">Anda yakin ingin keluar dari akun?</p>
+                    <h3 className="text-lg font-semibold text-slate-800 dark:text-white">Konfirmasi Logout</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Anda yakin ingin keluar dari akun?</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowLogoutModal(false)}
-                  className="p-2 rounded-lg hover:bg-slate-100 transition"
+                  className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                 >
-                  <XMarkIcon className="w-5 h-5 text-slate-500" />
+                  <XMarkIcon className="w-5 h-5 text-slate-500 dark:text-slate-400" />
                 </button>
               </div>
             </div>
 
             {/* Body Modal */}
             <div className="p-6">
-              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl mb-6">
+              <div className="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl mb-6">
                 {renderUserAvatar()}
                 <div>
-                  <p className="font-medium text-slate-800">{userName}</p>
-                  <p className="text-sm text-slate-500">{headerInfo.userRoleLabel}</p>
+                  <p className="font-medium text-slate-800 dark:text-white">{userName}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{headerInfo.userRoleLabel}</p>
                 </div>
               </div>
               
-              <p className="text-slate-600 mb-6">
+              <p className="text-slate-600 dark:text-slate-300 mb-6">
                 Anda akan keluar dari akun <span className="font-semibold">{userName}</span>. 
                 Untuk masuk kembali, Anda perlu memasukkan kredensial Anda.
               </p>
@@ -436,7 +419,7 @@ export default function TopBar({
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowLogoutModal(false)}
-                  className="flex-1 py-3 px-4 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition"
+                  className="flex-1 py-3 px-4 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition"
                 >
                   Batalkan
                 </button>
@@ -450,8 +433,8 @@ export default function TopBar({
             </div>
 
             {/* Footer Modal */}
-            <div className="p-4 border-t border-slate-100 bg-slate-50">
-              <p className="text-xs text-slate-500 text-center">
+            <div className="p-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50">
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
                 Tindakan ini akan menghapus sesi Anda saat ini
               </p>
             </div>
